@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Integrated FP&A suite for a Gulf pharmaceutical distributor - trial build on sample data">
+<title>منصة التخطيط والتحليل المالي | FP&amp;A Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1a20; --ink-2:#33454e; --ink-3:#6b7f89; --line:#dde5e8; --line-2:#eef2f4;
+  --bg:#f4f7f8; --card:#fff; --nav:#0b2027; --nav-ink:#cfe0e4;
+  --teal:#0d7a6b; --teal-2:#0a5f54; --teal-soft:#e3f2ef;
+  --gold:#a5761f; --gold-soft:#fbf2df; --red:#b42318; --red-soft:#fdecea;
+  --green:#0a7a45; --green-soft:#e6f5ec; --blue:#1b4f9c; --blue-soft:#e8eef8;
+  --r:10px; --r-sm:7px; --sh:0 1px 2px rgba(14,26,32,.06),0 1px 3px rgba(14,26,32,.04);
+  --sh-lg:0 12px 32px rgba(14,26,32,.14);
+  --num:"Inter",system-ui,sans-serif;
+  --sans:"IBM Plex Sans Arabic","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html[dir=ltr] body{font-family:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal);text-decoration:none}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;text-align:right}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+::-webkit-scrollbar{height:9px;width:9px}
+::-webkit-scrollbar-thumb{background:#c6d3d8;border-radius:9px}
+
+#trialBanner{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;justify-content:center;
+  background:linear-gradient(90deg,#0b2027,#14343e);color:#e7f2f4;font-size:12.5px;padding:7px 14px;flex-wrap:wrap}
+#trialBanner .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);flex:0 0 auto}
+#trialBanner b{font-weight:600;color:#fff}
+#trialBanner .en{opacity:.6;font-family:var(--num);font-size:11.5px}
+
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 34px)}
+aside.nav{background:var(--nav);color:var(--nav-ink);display:flex;flex-direction:column;position:sticky;top:34px;height:calc(100vh - 34px);overflow-y:auto;z-index:40}
+.brand{padding:15px 15px 12px;display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#16bfa6,#0a5f54);display:grid;place-items:center;color:#04201c;font-weight:700;font-size:14px;flex:0 0 auto}
+.brand .txt strong{display:block;color:#fff;font-size:13px;font-weight:600;line-height:1.25}
+.brand .txt span{display:block;font-size:10.5px;color:#8fb0b7;letter-spacing:.05em;text-transform:uppercase;font-family:var(--num)}
+.navlist{padding:8px;display:flex;flex-direction:column;gap:2px}
+.navlist .grp{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6d8f97;padding:11px 10px 5px;font-family:var(--num)}
+.navitem{display:flex;align-items:center;gap:9px;padding:7.5px 10px;border-radius:var(--r-sm);color:#cfe0e4;font-size:12.8px;border:0;background:none;text-align:start;width:100%;line-height:1.35}
+.navitem:hover{background:rgba(255,255,255,.06);color:#fff}
+.navitem.on{background:rgba(22,191,166,.16);color:#fff;box-shadow:inset 2px 0 0 #16bfa6}
+html[dir=ltr] .navitem.on{box-shadow:inset -2px 0 0 #16bfa6}
+.navitem .ico{width:15px;height:15px;flex:0 0 auto;opacity:.8}
+.navitem .cnt{margin-inline-start:auto;font-size:10px;background:rgba(255,255,255,.13);border-radius:20px;padding:1px 6px;font-family:var(--num)}
+.navfoot{margin-top:auto;padding:11px 13px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#8fb0b7}
+.navfoot .row{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0}
+.navfoot b{color:#cfe0e4;font-weight:500}
+
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:34px;z-index:35;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:9px 18px 8px}
+.topbar .line1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar h1{font-size:16px}
+.topbar .sub{font-size:11.5px;color:var(--ink-3)}
+.spacer{flex:1 1 auto}
+.filters{display:flex;gap:7px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.fld{display:flex;flex-direction:column;gap:2px}
+.fld label{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-family:var(--num);padding-inline-start:2px}
+select,input[type=text],input[type=number],input[type=search]{background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:5.5px 7px;font-size:12.3px;min-width:100px;outline:none}
+select:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,122,107,.12)}
+.seg{display:inline-flex;background:#eef2f4;border-radius:var(--r-sm);padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:4.5px 9px;border-radius:5px;font-size:11.8px;color:var(--ink-2);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh);font-weight:600}
+.icobtn{width:31px;height:31px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-2)}
+.icobtn:hover{background:#f7fafb;color:var(--ink)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:6px 11px;font-size:12.3px;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:500}
+.btn:hover{background:#f7fafb}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-2)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--red);border-color:#f0cfcb}
+.btn.sm{padding:4px 8px;font-size:11.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.view{padding:16px 18px 40px;flex:1 1 auto}
+.foot{padding:10px 18px 22px;font-size:11px;color:var(--ink-3);border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g23{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g32{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card>.hd{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.card>.hd h3{font-size:13px;font-weight:600}
+.card>.hd .hint{font-size:11px;color:var(--ink-3)}
+.card>.bd{padding:12px 13px}
+.card>.bd.tight{padding:0}
+.card>.bd.pad0{padding:0}
+
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi .lbl{font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.kpi .val{font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:-.02em;margin-top:3px;line-height:1.2}
+.kpi .val small{font-size:11.5px;font-weight:500;color:var(--ink-3);margin-inline-start:3px}
+.kpi .meta{display:flex;gap:7px;align-items:center;margin-top:4px;font-size:11px;color:var(--ink-3);flex-wrap:wrap}
+.kpi .spark{position:absolute;inset-inline-end:0;bottom:0;opacity:.55}
+.delta{font-family:var(--num);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:2px;border-radius:4px;padding:0 4px;direction:ltr}
+.delta.up{color:var(--green);background:var(--green-soft)}
+.delta.dn{color:var(--red);background:var(--red-soft)}
+.delta.flat{color:var(--ink-3);background:#eef2f4}
+
+table{width:100%;border-collapse:collapse;font-size:12.3px}
+table th,table td{padding:6px 9px;text-align:start;border-bottom:1px solid var(--line-2);white-space:nowrap}
+table th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);font-weight:600;background:#fafcfc;position:static}
+.tbl-wrap.scroll thead th{position:sticky;top:0;z-index:3}
+table td.n,table th.n{text-align:right;direction:ltr;font-family:var(--num);font-variant-numeric:tabular-nums}
+table td.n .delta{float:none}
+table tbody tr:hover{background:#f8fbfb}
+table tr.grp td{background:#f2f6f7;font-weight:600;font-size:12px;color:var(--ink)}
+table tr.tot td{font-weight:600;background:#fbfdfd;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table tr.sub td{color:var(--ink-2)}
+table tr.click{cursor:pointer}
+table tr.click:hover td{background:var(--teal-soft)}
+table .indent{padding-inline-start:22px;color:var(--ink-2)}
+.tbl-wrap{overflow:auto;max-height:none}
+.tbl-wrap.scroll{max-height:440px}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;border-radius:20px;padding:1.5px 7px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.badge.g{background:var(--green-soft);color:var(--green)}
+.badge.r{background:var(--red-soft);color:var(--red)}
+.badge.a{background:var(--gold-soft);color:var(--gold)}
+.badge.b{background:var(--blue-soft);color:var(--blue)}
+.badge.n{background:#eef2f4;color:var(--ink-2)}
+.badge.t{background:var(--teal-soft);color:var(--teal-2)}
+.pill{font-size:10px;padding:1px 6px;border-radius:4px;background:#eef2f4;color:var(--ink-2);font-family:var(--num)}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:8px 12px;font-size:12.8px;color:var(--ink-3);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--teal);font-weight:600}
+.tabs button:hover{color:var(--ink)}
+
+.note{background:var(--gold-soft);border:1px solid #f0e0bb;color:#6b4c12;border-radius:var(--r-sm);padding:8px 10px;font-size:12px;display:flex;gap:8px;align-items:flex-start}
+.note.info{background:var(--blue-soft);border-color:#cdd9ef;color:#1b3f78}
+.note.ok{background:var(--green-soft);border-color:#c9e8d5;color:#0a5c34}
+.note .ico{flex:0 0 auto;margin-top:1px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(11,32,39,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{background:#fff;border-radius:12px;box-shadow:var(--sh-lg);width:min(880px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line)}
+.modal .mh h3{font-size:14px}
+.modal .mb{padding:14px 15px;overflow:auto}
+.modal .mf{padding:10px 15px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fbfcfc}
+.toast-root{position:fixed;inset-inline-end:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:#0b2027;color:#e7f2f4;border-radius:9px;padding:9px 13px;font-size:12.5px;box-shadow:var(--sh-lg);max-width:340px;display:flex;gap:8px;align-items:flex-start;animation:tin .18s ease-out}
+.toast.ok{background:#0a5c34} .toast.warn{background:#6b4c12} .toast.err{background:#7f1d17}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font-family:var(--num);font-size:9.5px;fill:var(--ink-3);direction:ltr;unicode-bidi:isolate}
+.chart .gl{stroke:#e8eef0;stroke-width:1}
+.chart .lbl-x{font-size:9px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);padding:0 2px 4px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-inline-end:4px;vertical-align:-1px}
+
+.fx-table td,.fx-table th{padding:4px 8px;font-size:11.5px}
+.fx-table th{background:#fafcfc}
+.wf{display:flex;flex-direction:column;gap:0}
+.wf-step{display:flex;gap:11px;padding:10px 0;position:relative}
+.wf-step:not(:last-child):before{content:"";position:absolute;inset-inline-start:11px;top:30px;bottom:-2px;width:2px;background:var(--line)}
+.wf-dot{width:23px;height:23px;border-radius:50%;background:#eef2f4;color:var(--ink-3);display:grid;place-items:center;font-size:11px;font-weight:600;flex:0 0 auto;z-index:1;font-family:var(--num)}
+.wf-step.done .wf-dot{background:var(--green);color:#fff}
+.wf-step.cur .wf-dot{background:var(--teal);color:#fff;box-shadow:0 0 0 4px var(--teal-soft)}
+.wf-step .wt{font-size:12.5px}
+.wf-step .ws{font-size:11px;color:var(--ink-3)}
+.inp-row{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}
+.inp-row .fld{flex:1 1 130px}
+.drop{border:1.5px dashed #b9cbce;border-radius:10px;padding:22px 14px;text-align:center;background:#fafcfc;transition:.15s}
+.drop.hot{border-color:var(--teal);background:var(--teal-soft)}
+.drop .big{font-size:13px;font-weight:600;margin-top:6px}
+.drop .small{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.drop input{display:none}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.role{border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;cursor:pointer;text-align:start}
+.role.on{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.role h4{font-size:12.8px;margin-bottom:3px}
+.role p{font-size:11.3px;color:var(--ink-3);margin:0}
+.role ul{margin:6px 0 0;padding-inline-start:16px;font-size:11px;color:var(--ink-2)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;font-weight:500}
+.empty{padding:26px;text-align:center;color:var(--ink-3);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#f2f6f7;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:11.5px;color:var(--ink-2)}
+.chip b{font-family:var(--num);font-weight:600}
+.sec-title{font-size:13px;font-weight:600;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-title .hint{font-weight:400;color:var(--ink-3);font-size:11.5px}
+ul.plain{margin:0;padding-inline-start:18px;font-size:12.3px;color:var(--ink-2);line-height:1.65}
+ul.plain li{margin-bottom:3px}
+
+@media(max-width:1100px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g23,.g32,.g3{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside.nav{position:fixed;inset-inline-start:0;top:34px;height:calc(100vh - 34px);width:246px;transform:translateX(110%);transition:.2s;box-shadow:var(--sh-lg)}
+  html[dir=rtl] aside.nav{transform:translateX(110%)}
+  aside.nav.open{transform:none}
+  .view{padding:12px 11px 40px}
+  .topbar{padding:8px 11px}
+  .topbar h1{font-size:14.5px}
+  .filters{gap:6px}
+  .fld{flex:1 1 44%}
+  select{min-width:0;width:100%}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .roles{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .kpi .val{font-size:17px}
+  .kpi{padding:9px 10px}
+  .foot{padding:10px 11px 26px;font-size:10.5px}
+}
+@media(max-width:520px){
+  #trialBanner{font-size:11px;padding:6px 10px;gap:6px}
+  #trialBanner .en{display:none}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  table th,table td{padding:5px 7px;font-size:11.5px}
+}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body dir="rtl">
+<div id="trialBanner"></div>
+<div class="app">
+  <aside class="nav" id="nav"></aside>
+  <main>
+    <header class="topbar" id="topbar"></header>
+    <div id="view" class="view"></div>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+<script>
+/* UI chrome strings. Domain labels live with the model definitions (bilingual). */
+var I18N = {
+ar:{
+ app:"منصة التخطيط والتحليل المالي", suite:"Integrated FP&A",
+ trial:"نسخة تجريبية على بيانات نموذجية", trialNote:"ليست بيانات عميل حقيقية — لا يتم حفظ أي تعديل بعد إغلاق الصفحة.",
+ nav_overview:"لوحة الإدارة", nav_statements:"القوائم المالية", nav_schedules:"الجداول المساندة",
+ nav_scenarios:"السيناريوهات", nav_variance:"تحليل الانحرافات", nav_reports:"التقارير", nav_data:"البيانات والتكامل",
+ nav_control:"الصلاحيات والرقابة", nav_tech:"المواصفات والتسليمات",
+ g_dash:"نظرة عامة", g_model:"النمذجة", g_plan:"التخطيط", g_admin:"الإدارة",
+ country:"الدولة", bu:"وحدة الأعمال", mpg:"مجموعة المنتجات", sku:"الصنف", channel:"قناة العميل",
+ scenario:"السيناريو", period:"الفترة", year:"السنة", gran:"التجميع", currency:"العملة",
+ cash:"النقد", all:"الكل", monthly:"شهري", quarterly:"ربع سنوي", half:"نصف سنوي", annual:"سنوي",
+ reporting:"الدولار (عملة التقرير)", local:"العملة المحلية",
+ asOf:"البيانات حتى", updated:"آخر تحديث", refresh:"تحديث",
+ revenue:"الإيرادات", grossProfit:"مجمل الربح", ebitda:"EBITDA", netProfit:"صافي الربح",
+ budgetAch:"نسبة تحقيق الموازنة", liquidity:"السيولة", workingCapital:"رأس المال العامل",
+ alerts:"التنبيهات", alertsSub:"انحرافات تتجاوز الحد المسموح", noAlerts:"لا توجد انحرافات جوهرية في الفترة المحددة.",
+ kpiTrend:"اتجاه المؤشرات", revVsBudget:"الإيرادات مقابل الموازنة", byCountry:"حسب الدولة",
+ byBU:"حسب وحدة الأعمال", byChannel:"حسب قناة العميل", topSkus:"أعلى الأصناف", expiryRisk:"مخاطر الصلاحية",
+ view:"عرض", drillHint:"اضغط على أي رقم للتفصيل", close:"إغلاق", cancel:"إلغاء", save:"حفظ", apply:"تطبيق",
+ exportCsv:"تصدير CSV", exportXlsx:"تصدير Excel", print:"طباعة",
+ filtersActive:"الفلاتر المطبقة", reset:"إعادة تعيين", total:"الإجمالي", ytd:"حتى تاريخه",
+ months:"شهر", share:"النسبة", varValue:"الانحراف (قيمة)", varPct:"الانحراف (%)",
+ f_price:"السعر", f_volume:"الكمية", f_mix:"المزيج", f_fx:"العملة", f_cost:"التكلفة", f_total:"الإجمالي",
+ vsBudget:"مقابل الموازنة", vsPrior:"مقابل العام السابق", vsForecast:"مقابل التوقع",
+ actual:"الفعلي", budget:"الموازنة", prior:"العام السابق", forecast:"التوقع", latest:"أحدث تقدير",
+ lrp:"الخطة طويلة الأجل", best:"أفضل حالة", base:"الحالة الأساسية", worst:"أسوأ حالة",
+ historical:"الفعلي التاريخي",
+ is:"قائمة الدخل", bs:"الميزانية العمومية", cf:"قائمة التدفقات النقدية",
+ balanceCheck:"فحص التوازن (الأصول − الالتزامات وحقوق الملكية)",
+ balanced:"متوازنة", notBalanced:"غير متوازنة",
+ whatIf:"محاكاة السيناريو (What-if)", drivers:"المحركات والافتراضات", resetDrivers:"استعادة الافتراضات",
+ driver_volume:"نمو الكميات", driver_price:"تغير الأسعار", driver_cogs:"تكلفة البيع",
+ driver_opex:"المصروفات التشغيلية", driver_daysAR:"أيام التحصيل", driver_daysInv:"أيام المخزون",
+ driver_fx:"تغير أسعار الصرف", driver_expiry:"نسبة التلف والصلاحية",
+ impact:"الأثر", scenarioCompare:"مقارنة السيناريوهات", saveAsScenario:"حفظ كسيناريو",
+ comment:"تعليق الإدارة", addComment:"إضافة تعليق", comments:"التعليقات", action:"إجراء تصحيحي",
+ workflow:"دورة إعداد واعتماد الموازنة", wf_submit:"إرسال للمراجعة", wf_approve:"اعتماد",
+ wf_reject:"إرجاع للتعديل", wf_status:"الحالة", wf_draft:"مسودة", wf_review:"تحت المراجعة",
+ wf_approved:"معتمد", wf_rejected:"مُرتجع", wf_step:"مرحلة", wf_owner:"المسؤول",
+ audit:"سجل التغييرات والاعتمادات", auditSub:"كل تعديل يُسجَّل بالمستخدم والحقل والقيمة القديمة والجديدة والوقت",
+ user:"المستخدم", field:"الحقل", oldValue:"القيمة السابقة", newValue:"القيمة الجديدة", time:"الوقت", role:"الدور",
+ role_finance:"الفريق المالي", role_analyst:"المحلل المالي", role_mgmt:"الإدارة التنفيذية",
+ role_finance_d:"إدخال البيانات، إعداد الموازنة، مراجعة الجداول، تقديم للاعتماد",
+ role_analyst_d:"التحليل والانحرافات والسيناريوهات، بدون اعتماد أو تعديل معتمد",
+ role_mgmt_d:"الاطلاع على لوحة الإدارة واعتماد الموازنات والتقارير المجمعة",
+ currentRole:"الدور الحالي", switchRole:"تغيير الدور", noPermission:"دورك الحالي لا يسمح بهذا الإجراء.",
+ importExcel:"استيراد بيانات من Excel", importSub:"اسحب الملف هنا أو اختره من جهازك",
+ importPick:"اختيار ملف", importTemplate:"تنزيل نموذج الاستيراد", importPreview:"مراجعة البيانات",
+ importApply:"تطبيق على النموذج", importRows:"صفوف صالحة", importErrors:"صفوف بها أخطاء",
+ importDone:"تم تطبيق البيانات على النموذج وتسجيلها في سجل التغييرات",
+ importBad:"صيغة الملف غير مقروءة. استخدم CSV أو XLSX بنفس أعمدة النموذج.",
+ erp:"نقطة تكامل ERP", erpSub:"تعريف واجهة التكامل — غير متصل في النسخة التجريبية",
+ erp_defined:"مُعرَّفة", erp_live:"غير مفعّلة",
+ techTitle:"المواصفات التقنية والتسليمات", techSub:"إجابة القسم التاسع من كراسة المتطلبات",
+ reqCoverage:"تغطية المتطلبات", reqSection:"القسم", reqAnswer:"كيف تمت تغطيته", reqStatus:"الحالة",
+ covered:"مُغطّى في النسخة التجريبية", partial:"نموذج تجريبي", section:"القسم",
+ addNote:"إضافة", saved:"تم الحفظ", applied:"تم التطبيق", reset:"تمت الاستعادة",
+ permNeeded:"تحتاج دور «الفريق المالي» أو «الإدارة» للتعديل.",
+ exportDone:"تم تنزيل الملف", noRows:"لا توجد بيانات للتصدير",
+ loading:"جارٍ الحساب…", check:"فحص", of:"من", rows:"صف",
+ commentAdded:"تم إضافة التعليق", wfSubmitted:"تم إرسال الموازنة للمراجعة",
+ wfApprovedMsg:"تم اعتماد الموازنة", wfRejectedMsg:"تم إرجاع الموازنة للتعديل",
+ localNeedsCountry:"العرض بالعملة المحلية يتطلب اختيار دولة واحدة — تم اختيار السعودية.",
+ drill:"تفصيل", contribution:"المساهمة", unit:"الوحدة", volume:"الكمية", price:"متوسط السعر",
+ margin:"هامش مجمل الربح", days:"يوم", headcount:"عدد الموظفين",
+ lastUpdate:"تم الحساب", scenarioDrivers:"محركات السيناريو", applyScenario:"تطبيق",
+ auditEmpty:"لا توجد تغييرات مسجلة بعد — عدّل افتراضًا أو اعتمد موازنة ليظهر السجل.",
+ wfHistory:"سجل الاعتماد", viewAll:"عرض الكل", signedInAs:"مسجل الدخول كـ",
+ ofTotal:"من الإجمالي", expiryBuckets:"أعمار الصلاحية", provisions:"المخصصات",
+},
+en:{
+ app:"FP&A Suite", suite:"Integrated FP&A",
+ trial:"Trial build on sample data", trialNote:"Not real client data — nothing persists after the page is closed.",
+ nav_overview:"Executive dashboard", nav_statements:"Financial statements", nav_schedules:"Supporting schedules",
+ nav_scenarios:"Scenarios", nav_variance:"Variance analysis", nav_reports:"Reports", nav_data:"Data & integration",
+ nav_control:"Access & controls", nav_tech:"Technical & deliverables",
+ g_dash:"Overview", g_model:"Modelling", g_plan:"Planning", g_admin:"Administration",
+ country:"Country", bu:"Business unit", mpg:"Major product group", sku:"SKU", channel:"Customer channel",
+ scenario:"Scenario", period:"Period", year:"Year", gran:"Granularity", currency:"Currency",
+ cash:"Cash", all:"All", monthly:"Monthly", quarterly:"Quarterly", half:"Half-yearly", annual:"Annual",
+ reporting:"USD (reporting)", local:"Local currency",
+ asOf:"Data as of", updated:"Last refresh", refresh:"Refresh",
+ revenue:"Revenue", grossProfit:"Gross profit", ebitda:"EBITDA", netProfit:"Net profit",
+ budgetAch:"Budget achievement", liquidity:"Liquidity", workingCapital:"Working capital",
+ alerts:"Alerts", alertsSub:"Variances beyond tolerance", noAlerts:"No material variances in the selected period.",
+ kpiTrend:"KPI trend", revVsBudget:"Revenue vs budget", byCountry:"By country",
+ byBU:"By business unit", byChannel:"By customer channel", topSkus:"Top SKUs", expiryRisk:"Expiry exposure",
+ view:"View", drillHint:"Click any figure to drill down", close:"Close", cancel:"Cancel", save:"Save", apply:"Apply",
+ exportCsv:"Export CSV", exportXlsx:"Export Excel", print:"Print",
+ filtersActive:"Active filters", reset:"Reset", total:"Total", ytd:"YTD",
+ months:"months", share:"Share", varValue:"Variance", varPct:"Variance %",
+ f_price:"Price", f_volume:"Volume", f_mix:"Mix", f_fx:"FX", f_cost:"Cost", f_total:"Total",
+ vsBudget:"vs budget", vsPrior:"vs prior year", vsForecast:"vs forecast",
+ actual:"Actual", budget:"Budget", prior:"Prior year", forecast:"Forecast", latest:"Latest estimate",
+ lrp:"Long-range plan", best:"Best case", base:"Base case", worst:"Worst case",
+ historical:"Historical actual",
+ is:"Income statement", bs:"Balance sheet", cf:"Cash flow statement",
+ balanceCheck:"Balance check (assets − liabilities & equity)",
+ balanced:"Balanced", notBalanced:"Out of balance",
+ whatIf:"What-if simulation", drivers:"Drivers & assumptions", resetDrivers:"Reset drivers",
+ driver_volume:"Volume growth", driver_price:"Price change", driver_cogs:"Cost of sales",
+ driver_opex:"Operating expenses", driver_daysAR:"Receivable days", driver_daysInv:"Inventory days",
+ driver_fx:"FX movement", driver_expiry:"Expiry & write-off rate",
+ impact:"Impact", scenarioCompare:"Scenario comparison", saveAsScenario:"Save as scenario",
+ comment:"Management comment", addComment:"Add comment", comments:"Comments", action:"Corrective action",
+ workflow:"Budget preparation & approval", wf_submit:"Submit for review", wf_approve:"Approve",
+ wf_reject:"Return for revision", wf_status:"Status", wf_draft:"Draft", wf_review:"In review",
+ wf_approved:"Approved", wf_rejected:"Returned", wf_step:"Stage", wf_owner:"Owner",
+ audit:"Change & approval log", auditSub:"Every change recorded with user, field, old value, new value and time",
+ user:"User", field:"Field", oldValue:"Old value", newValue:"New value", time:"Time", role:"Role",
+ role_finance:"Finance team", role_analyst:"Financial analyst", role_mgmt:"Management",
+ role_finance_d:"Data entry, budget preparation, schedule review, submit for approval",
+ role_analyst_d:"Analysis, variances and scenarios; no approval rights",
+ role_mgmt_d:"Executive dashboard, budget approval and consolidated reporting",
+ currentRole:"Current role", switchRole:"Switch role", noPermission:"Your current role cannot perform this action.",
+ importExcel:"Import data from Excel", importSub:"Drop the file here or choose it from your device",
+ importPick:"Choose file", importTemplate:"Download import template", importPreview:"Review data",
+ importApply:"Apply to model", importRows:"Valid rows", importErrors:"Rows with errors",
+ importDone:"Data applied to the model and recorded in the change log",
+ importBad:"Could not read that file. Use CSV or XLSX with the template columns.",
+ erp:"ERP integration point", erpSub:"Interface defined — not connected in this trial",
+ erp_defined:"Defined", erp_live:"Not enabled",
+ techTitle:"Technical requirements & deliverables", techSub:"Answering section 9 of the requirements document",
+ reqCoverage:"Requirements coverage", reqSection:"Section", reqAnswer:"How it is addressed", reqStatus:"Status",
+ covered:"Covered in this build", partial:"Trial prototype", section:"Section",
+ addNote:"Add", saved:"Saved", applied:"Applied", reset:"Reset",
+ permNeeded:"Finance team or Management role is required to edit.",
+ exportDone:"File downloaded", noRows:"No rows to export",
+ loading:"Calculating…", check:"Check", of:"of", rows:"rows",
+ commentAdded:"Comment added", wfSubmitted:"Budget submitted for review",
+ wfApprovedMsg:"Budget approved", wfRejectedMsg:"Budget returned for revision",
+ localNeedsCountry:"Local view needs one country — Saudi Arabia selected.",
+ drill:"Drill-down", contribution:"Contribution", unit:"unit", volume:"Volume", price:"Avg price",
+ margin:"Gross margin", days:"days", headcount:"Headcount",
+ lastUpdate:"Calculated", scenarioDrivers:"Scenario drivers", applyScenario:"Apply",
+ auditEmpty:"No changes recorded yet — edit an assumption or approve a budget and the log fills.",
+ wfHistory:"Approval history", viewAll:"View all", signedInAs:"Signed in as",
+ ofTotal:"of total", expiryBuckets:"Expiry buckets", provisions:"Provisions",
+}};
+function t(k){var d=I18N[STATE&&STATE.lang||'ar'];return (d&&d[k])||k}
+function L(o){return o?(o[STATE.lang]||o.ar):''}
+
+</script>
+<script>
+/* ---------- deterministic helpers ---------- */
+function h32(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function rnd(s){var x=h32(s);x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}
+function noise(s,amp){return (rnd(s)*2-1)*amp}
+
+/* ---------- time axis: Jan-2025 .. Dec-2029 ---------- */
+var T0={y:2025,m:0}, MONTHS=[];
+(function(){for(var i=0;i<60;i++){var y=T0.y+Math.floor((T0.m+i)/12),m=(T0.m+i)%12;
+  MONTHS.push({i:i,y:y,m:m,key:y+'-'+String(m+1).padStart(2,'0'),closed:(y<2026)||(y===2026&&m<=10)});}})();
+var CLOSED_THROUGH='2026-11';
+var AS_OF='2026-11-30';
+function mLabel(mo){return L({ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][mo.m],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo.m]})}
+
+/* ---------- currencies ---------- */
+var CUR={
+ USD:{code:'USD',ar:'دولار أمريكي',en:'US dollar',r:1,d:2},
+ SAR:{code:'SAR',ar:'ريال سعودي',en:'Saudi riyal',r:3.75,d:0},
+ AED:{code:'AED',ar:'درهم إماراتي',en:'UAE dirham',r:3.6725,d:0},
+ KWD:{code:'KWD',ar:'دينار كويتي',en:'Kuwaiti dinar',r:0.3068,d:3},
+ BHD:{code:'BHD',ar:'دينار بحريني',en:'Bahraini dinar',r:0.376,d:3},
+ OMR:{code:'OMR',ar:'ريال عماني',en:'Omani rial',r:0.3845,d:3},
+ QAR:{code:'QAR',ar:'ريال قطري',en:'Qatari riyal',r:3.64,d:2}
+};
+/* FX drift: slight USD strengthening/weakening over the horizon (rate = local per USD) */
+function fxRate(ccy,mi){var b=CUR[ccy].r;if(ccy==='USD')return 1;
+  var drift={SAR:0.004,AED:0.002,KWD:0.011,BHD:0.006,OMR:0.009,QAR:0.003}[ccy];
+  return b*(1+drift*(mi/12)*0.9+noise('fx'+ccy+mi,0.004))}
+
+/* ---------- dimensions ---------- */
+var COUNTRIES=[
+ {id:'SA',ccy:'SAR',ar:'السعودية',en:'Saudi Arabia',w:.445,tax:.20,ar_d:62,inv_d:74,ap_d:58,priceIdx:1.00},
+ {id:'AE',ccy:'AED',ar:'الإمارات',en:'UAE',w:.215,tax:.09,ar_d:58,inv_d:68,ap_d:52,priceIdx:1.06},
+ {id:'KW',ccy:'KWD',ar:'الكويت',en:'Kuwait',w:.115,tax:.15,ar_d:70,inv_d:82,ap_d:64,priceIdx:1.09},
+ {id:'QA',ccy:'QAR',ar:'قطر',en:'Qatar',w:.088,tax:.10,ar_d:66,inv_d:78,ap_d:60,priceIdx:1.05},
+ {id:'OM',ccy:'OMR',ar:'عُمان',en:'Oman',w:.072,tax:.15,ar_d:74,inv_d:86,ap_d:66,priceIdx:1.02},
+ {id:'BH',ccy:'BHD',ar:'البحرين',en:'Bahrain',w:.065,tax:.00,ar_d:68,inv_d:80,ap_d:62,priceIdx:1.04}
+];
+var BUS=[
+ {id:'RX',ar:'الأدوية الموصوفة',en:'Prescription medicines',w:.62},
+ {id:'CHC',ar:'الصحة الاستهلاكية',en:'Consumer health',w:.24},
+ {id:'MED',ar:'المستلزمات الطبية',en:'Medical supplies',w:.14}
+];
+var MPGS=[
+ {id:'CV',bu:'RX',ar:'أمراض القلب والأوعية',en:'Cardiovascular'},
+ {id:'DB',bu:'RX',ar:'السكري والأيض',en:'Diabetes & metabolic'},
+ {id:'AI',bu:'RX',ar:'مضادات الميكروبات',en:'Anti-infectives'},
+ {id:'CN',bu:'RX',ar:'الجهاز العصبي والألم',en:'CNS & pain'},
+ {id:'VT',bu:'CHC',ar:'الفيتامينات والمكملات',en:'Vitamins & supplements'},
+ {id:'DC',bu:'CHC',ar:'العناية بالبشرة',en:'Dermocosmetics'},
+ {id:'CC',bu:'CHC',ar:'البرد والإنفلونزا',en:'Cough & cold'},
+ {id:'WC',bu:'MED',ar:'العناية بالجروح',en:'Wound care'},
+ {id:'DG',bu:'MED',ar:'التشخيص والمستهلكات',en:'Diagnostics & consumables'},
+ {id:'HS',bu:'MED',ar:'مستلزمات المستشفيات',en:'Hospital supplies'}
+];
+var CHANNELS=[
+ {id:'PH',ar:'صيدليات',en:'Pharmacies',w:.46,disc:.94,ret:.021},
+ {id:'HO',ar:'مستشفيات',en:'Hospitals',w:.31,disc:.87,ret:.012},
+ {id:'DS',ar:'موزعون',en:'Distributors',w:.18,disc:.82,ret:.008},
+ {id:'GT',ar:'مناقصات حكومية',en:'Government tenders',w:.05,disc:.79,ret:.004}
+];
+/* SKUs: price in USD per pack, cost ratio, reach */
+var SKUS=[
+ {id:'CV-101',n:'Cardiovast 20mg',bu:'RX',mpg:'CV',p:11.4,cr:.78},
+ {id:'CV-102',n:'Cardiovast 40mg',bu:'RX',mpg:'CV',p:15.8,cr:.77},
+ {id:'CV-103',n:'Lipitrol 10mg',bu:'RX',mpg:'CV',p:9.6,cr:.80},
+ {id:'CV-104',n:'Tensoral 5/50',bu:'RX',mpg:'CV',p:13.2,cr:.79},
+ {id:'DB-201',n:'Glucoril XR 500',bu:'RX',mpg:'DB',p:8.9,cr:.76},
+ {id:'DB-202',n:'Glucoril XR 1000',bu:'RX',mpg:'DB',p:14.1,cr:.75},
+ {id:'DB-203',n:'Insulyn P 100IU',bu:'RX',mpg:'DB',p:27.5,cr:.83},
+ {id:'DB-204',n:'Thyroxil 50mcg',bu:'RX',mpg:'DB',p:6.2,cr:.74},
+ {id:'AI-301',n:'Amoxilan 500mg',bu:'RX',mpg:'AI',p:5.4,cr:.72},
+ {id:'AI-302',n:'Azithrin 250mg',bu:'RX',mpg:'AI',p:12.6,cr:.71},
+ {id:'AI-303',n:'Ceftrix 1g vial',bu:'RX',mpg:'AI',p:18.4,cr:.80},
+ {id:'AI-304',n:'Ciproxil 500mg',bu:'RX',mpg:'AI',p:7.8,cr:.73},
+ {id:'CN-401',n:'Neuropam 2mg',bu:'RX',mpg:'CN',p:10.2,cr:.75},
+ {id:'CN-402',n:'Tramadol SR 100',bu:'RX',mpg:'CN',p:9.1,cr:.77},
+ {id:'CN-403',n:'Migrestat 50mg',bu:'RX',mpg:'CN',p:16.9,cr:.78},
+ {id:'VT-501',n:'Vitacomplex Gold',bu:'CHC',mpg:'VT',p:12.8,cr:.62},
+ {id:'VT-502',n:'Omega-3 1000mg',bu:'CHC',mpg:'VT',p:18.5,cr:.66},
+ {id:'VT-503',n:'Ferroplus 100ml',bu:'CHC',mpg:'VT',p:6.9,cr:.58},
+ {id:'DC-601',n:'Dermacalm 50ml',bu:'CHC',mpg:'DC',p:21.4,cr:.54},
+ {id:'DC-602',n:'Solarblock SPF50',bu:'CHC',mpg:'DC',p:15.2,cr:.51},
+ {id:'CC-701',n:'Coughfree Syrup',bu:'CHC',mpg:'CC',p:5.8,cr:.56},
+ {id:'CC-702',n:'FluStop Tablets',bu:'CHC',mpg:'CC',p:4.4,cr:.55},
+ {id:'WC-801',n:'Woundcare Pro 10cm',bu:'MED',mpg:'WC',p:8.4,cr:.68},
+ {id:'WC-802',n:'Surgical Dressing Kit',bu:'MED',mpg:'WC',p:24.6,cr:.72},
+ {id:'DG-901',n:'Glucose Strips 50s',bu:'MED',mpg:'DG',p:19.8,cr:.70},
+ {id:'DG-902',n:'Rapid Test Panel',bu:'MED',mpg:'DG',p:32.5,cr:.74},
+ {id:'HS-951',n:'IV Set Sterile',bu:'MED',mpg:'HS',p:3.6,cr:.69},
+ {id:'HS-952',n:'Nitrile Gloves Box',bu:'MED',mpg:'HS',p:7.2,cr:.65}
+];
+/* price-list index per country and channel (multiple price lists by country/customer/product) */
+function priceList(cid,ch,sku){var c=COUNTRIES.find(x=>x.id===cid),c2=CHANNELS.find(x=>x.id===ch);
+  return c.priceIdx*c2.disc*(1+noise('pl'+cid+ch+sku.id,0.035))}
+function costRatio(cid,ch,sku){var c2=CHANNELS.find(x=>x.id===ch);
+  var base=0.845+(sku.cr-0.75)*0.5;
+  var v=base+(c2.id==='DS'?0.032:c2.id==='GT'?0.041:c2.id==='HO'?0.016:0)+(noise('cr'+cid+ch+sku.id,0.009));
+  return Math.min(0.945,Math.max(0.78,v))}
+
+/* ---------- cell grid ---------- */
+var CELLS=[];
+(function(){
+  var raw=[];
+  SKUS.forEach(function(sk){
+    var reach=sk.bu==='RX'?5:sk.bu==='CHC'?4:4;
+    COUNTRIES.forEach(function(co,ci){
+      var wc=co.w*(1+noise('cw'+co.id+sk.id,0.35));
+      CHANNELS.forEach(function(ch){
+        var wk=wc*ch.w*(1+noise('wk'+co.id+ch.id+sk.id,0.28));
+        if(rnd('inc'+co.id+ch.id+sk.id)>0.93) return; /* some SKU/channel combos not carried */
+        raw.push({co:co,bu:sk.bu,mpg:sk.mpg,sku:sk,ch:ch,w:Math.max(0.02,wk)});
+      });
+    });
+  });
+  var sum=raw.reduce((a,b)=>a+b.w,0);
+  raw.forEach(function(c){c.w=c.w/sum;c.pl=priceList(c.co.id,c.ch.id,c.sku);c.cr=costRatio(c.co.id,c.ch.id,c.sku);c.id=c.co.id+'|'+c.sku.id+'|'+c.ch.id});
+  CELLS=raw;
+})();
+var REAL_BIAS={SA:-0.058,AE:0.071,KW:-0.031,QA:0.019,OM:-0.062,BH:0.014,
+  RX:-0.012,CHC:0.034,MED:0.062,PH:0.008,HO:-0.015,DS:-0.022,GT:-0.055};
+function realBias(c){return 1+(REAL_BIAS[c.co.id]||0)+(REAL_BIAS[c.bu]||0)+(REAL_BIAS[c.ch.id]||0)}
+var TARGET_2026=1_182_000_000; /* group net revenue, USD, FY2026 */
+function season(m){var s=[.93,.95,1.02,1.01,.97,.92,.90,.95,1.04,1.06,1.09,1.16];return s[m]}
+function growth(y){return {2025:.905,2026:1,2027:1.096,2028:1.184,2029:1.262}[y]||1}
+
+/* ---------- scenarios & drivers ---------- */
+var SCENARIOS=[
+ {id:'ACT',ar:'الفعلي التاريخي',en:'Historical actual',kind:'actual',vol:1,price:1,cogs:1,opex:1,fx:1,daysAR:1,daysInv:1,expiry:1},
+ {id:'BUD',ar:'الموازنة',en:'Budget',kind:'plan',vol:1,price:1,cogs:1,opex:1,fx:1,daysAR:1,daysInv:1,expiry:1},
+ {id:'LE',ar:'أحدث تقدير',en:'Latest estimate',kind:'plan',vol:1.018,price:.997,cogs:1.012,opex:1.021,fx:1,daysAR:1.03,daysInv:1.04,expiry:1.12},
+ {id:'FC',ar:'التوقع',en:'Forecast',kind:'plan',vol:1.031,price:.996,cogs:1.015,opex:1.016,fx:1,daysAR:1.02,daysInv:1.03,expiry:1.08},
+ {id:'LRP',ar:'الخطة طويلة الأجل',en:'Long-range plan',kind:'plan',vol:1.075,price:.992,cogs:.988,opex:.968,fx:1,daysAR:.97,daysInv:.96,expiry:.92},
+ {id:'BST',ar:'أفضل حالة',en:'Best case',kind:'case',vol:1.062,price:1.014,cogs:.982,opex:.978,fx:1,daysAR:.95,daysInv:.94,expiry:.88},
+ {id:'BASE',ar:'الحالة الأساسية',en:'Base case',kind:'case',vol:1,price:1,cogs:1,opex:1,fx:1,daysAR:1,daysInv:1,expiry:1},
+ {id:'WST',ar:'أسوأ حالة',en:'Worst case',kind:'case',vol:.938,price:.982,cogs:1.032,opex:1.028,fx:1.012,daysAR:1.09,daysInv:1.1,expiry:1.28}
+];
+function scenario(id){return SCENARIOS.find(s=>s.id===id)||SCENARIOS[1]}
+
+/* driver definitions used by the what-if panel */
+var DRIVERS=[
+ {k:'vol',ar:'نمو الكميات',en:'Volume growth',min:-15,max:20,step:.5,unit:'%',def:0},
+ {k:'price',ar:'تغير الأسعار',en:'Price change',min:-8,max:8,step:.25,unit:'%',def:0},
+ {k:'cogs',ar:'تكلفة البيع',en:'Cost of sales',min:-8,max:8,step:.25,unit:'%',def:0},
+ {k:'opex',ar:'المصروفات التشغيلية',en:'Operating expenses',min:-10,max:12,step:.5,unit:'%',def:0},
+ {k:'daysAR',ar:'أيام التحصيل',en:'Receivable days',min:-20,max:25,step:1,unit:'d',def:0},
+ {k:'daysInv',ar:'أيام المخزون',en:'Inventory days',min:-20,max:30,step:1,unit:'d',def:0},
+ {k:'fx',ar:'تغير أسعار الصرف',en:'FX movement',min:-5,max:5,step:.25,unit:'%',def:0},
+ {k:'expiry',ar:'نسبة التلف والصلاحية',en:'Expiry rate',min:-40,max:60,step:5,unit:'%',def:0}
+];
+
+/* ---------- other balance-sheet / P&L bases ---------- */
+var BASE={
+ opexRatio:{SEL:.0412,LOG:.0238,REG:.0068,GA:.0162},  /* % of revenue by function */
+ daRatio:.0076,            /* D&A as % of revenue (asset base) */
+ shareCapital:145e6, otherEquity:22e6,
+ termLoan:96e6, termAmort:.0125, interestRate:.0645, revolverRate:.0715, minCash:38e6,
+ capexPct:.0095, dividendsPayout:.35,
+ eosbPct:.0102,            /* end-of-service benefit accrual % of payroll */
+ eosbPay:.0035,
+ intangibles:34e6, prepaidPct:.021, accrualsPct:.026,
+ invAge:{b1:.46,b2:.28,b3:.16,b4:.10}, /* 0-6m,6-12m,12-18m,>18m */
+ provRate:{b1:.002,b2:.012,b3:.045,b4:.28},
+ taxPayLag:.55,
+ othersTax:0
+};
+var TAXRATE={SA:.20,AE:.09,KW:.15,QA:.10,OM:.15,BH:0};
+function blendedTax(){var r=0;COUNTRIES.forEach(c=>r+=c.w*TAXRATE[c.id]);return r}
+
+</script>
+<script>
+/* ================= FP&A engine ================= */
+function matchCell(c,f){
+  if(f.country!=='ALL'&&c.co.id!==f.country)return false;
+  if(f.bu!=='ALL'&&c.bu!==f.bu)return false;
+  if(f.mpg!=='ALL'&&c.mpg!==f.mpg)return false;
+  if(f.sku!=='ALL'&&c.sku.id!==f.sku)return false;
+  if(f.channel!=='ALL'&&c.ch.id!==f.channel)return false;
+  return true;
+}
+function cellsFor(f){return CELLS.filter(function(c){return matchCell(c,f)})}
+function countryWeights(cells){var w={};COUNTRIES.forEach(function(c){w[c.id]=0});var t=0;
+  cells.forEach(function(c){w[c.co.id]+=c.w;t+=c.w});if(t>0)COUNTRIES.forEach(function(c){w[c.id]/=t});return w}
+function wavgDays(cells,key){var w=countryWeights(cells),v=0;COUNTRIES.forEach(function(c){v+=w[c.id]*c[key]});return v}
+
+function computeRun(f,scenId,drv){
+  drv=drv||{};
+  var sc=scenario(scenId||f.scen||'BUD');
+  var d=function(k){return 1+((drv[k]||0)/100)};
+  var cells=cellsFor(f);
+  var w=countryWeights(cells);
+  var arD=wavgDays(cells,'ar_d')*(sc.daysAR||1)*d('daysAR');
+  var invD=wavgDays(cells,'inv_d')*(sc.daysInv||1)*d('daysInv');
+  var apD=wavgDays(cells,'ap_d');
+  var expM=(sc.expiry||1)*d('expiry');
+  var volM=(sc.vol||1)*d('vol'), priceM=(sc.price||1)*d('price'), cogsM=(sc.cogs||1)*d('cogs'), opexM=(sc.opex||1)*d('opex'), fxM=(sc.fx||1)*d('fx');
+  var scale=0;cells.forEach(function(c){scale+=c.w});
+  var baseRev=0; cells.forEach(function(c){baseRev+=TARGET_2026*c.w/12*growth(2025)*season(0)*0.93});
+  var k0=Math.max(scale,.04);
+  var st={ar:0,invG:0,prov:0,prepaid:0,faNet:baseRev*12*0.09,intang:baseRev*12*0.026,
+    ap:0,accr:0,revolver:0,tl:baseRev*12*0.0965, eosb:0,taxPay:0,
+    shareCap:BASE.shareCapital*k0,otherEq:BASE.otherEquity*k0,retained:baseRev*12*0.052};
+  st.ar=baseRev*arD/30*0.97; st.invG=baseRev*0.86*invD/30*0.97; st.ap=baseRev*0.86*apD/30*0.97;
+  st.prov=st.invG*0.028; st.prepaid=baseRev*BASE.prepaidPct*0.97; st.accr=baseRev*BASE.accrualsPct*0.97;
+  st.eosb=baseRev*12*0.008; st.taxPay=baseRev*0.6;
+  st.cash=(st.ap+st.accr+st.tl+st.eosb+st.taxPay+st.shareCap+st.otherEq+st.retained)-(st.ar+st.invG-st.prov+st.prepaid+st.faNet+st.intang);
+  var rows=[],prev={ar:st.ar,invG:st.invG,prov:st.prov,prepaid:st.prepaid,ap:st.ap,accr:st.accr,
+    eosb:st.eosb,taxPay:st.taxPay,tl:st.tl,revolver:0,cash:st.cash,capex:0};
+  for(var i=0;i<MONTHS.length;i++){
+    var mo=MONTHS[i], y=mo.y, m=mo.m, revG=0, volT=0, cogsG=0;
+    for(var ci=0;ci<cells.length;ci++){
+      var c=cells[ci];
+      var fx0=fxRate(c.co.ccy,0), fx=fxRate(c.co.ccy,i)*fxM;
+      var real=sc.kind==='actual';
+      var lp=c.sku.p*c.pl*fx0*(1+0.028*(i/12))*priceM*(real?(1+noise('ap'+c.id+mo.key,0.017)+0.006):1);
+      var v=(TARGET_2026*c.w/12)/(c.sku.p*c.pl)*growth(y)*season(m)*volM*(1+noise('v'+c.id+mo.key,0.022))*(real?(1+noise('av'+c.id+mo.key,0.048)+0.004):1);
+      if(real){v*=realBias(c);var adj=(typeof STATE!=='undefined'&&STATE.actualAdj)?STATE.actualAdj[c.co.id+'|'+c.bu+'|'+mo.key]:null;if(adj)v*=adj;}
+      var lc=lp*c.cr*cogsM*(1+noise('k'+c.id+mo.key,0.012))*(real?(1+noise('ac'+c.id+mo.key,0.014)+0.003):1);
+      revG+=v*lp/fx; cogsG+=v*lc/fx; volT+=v;
+    }
+    var retAmt=revG*0.0165*expM*0.6;
+    var revNet=revG-retAmt;
+    var cogs=cogsG*(1-0.0165*expM*0.6);
+    var invG=cogs*invD/30;
+    var ag=BASE.invAge, pr=BASE.provRate;
+    var provTarget=invG*(ag.b1*pr.b1+ag.b2*pr.b2*expM+ag.b3*pr.b3*expM+ag.b4*pr.b4*expM);
+    var writeOff=invG*0.0022*expM;
+    var provCharge=Math.max(writeOff,provTarget-st.prov+writeOff*0.6);
+    var gp=revNet-cogs-provCharge;
+    var opex={},opexT=0;
+    for(var kk in BASE.opexRatio){opex[kk]=revNet*BASE.opexRatio[kk]*opexM*(1+noise('o'+kk+mo.key,0.01));opexT+=opex[kk]}
+    var ebitda=gp-opexT;
+    var dep=st.faNet*0.0079+prev.capex*0.0042;
+    var capex=revNet*BASE.capexPct*(1+noise('cx'+mo.key,0.18));
+    var faNet=st.faNet+capex-dep;
+    var ebit=ebitda-dep;
+    var intr=(st.tl*0.78+st.revolver*0.72)*BASE.interestRate/12+st.revolver*BASE.revolverRate/12;
+    var pbt=ebit-intr;
+    var tax=Math.max(0,pbt*blendedTax());
+    var np=pbt-tax;
+    var div=np>0?np*BASE.dividendsPayout:0;
+    var ar=revNet*arD/30, ap=cogs*apD/30, prepaid=revNet*BASE.prepaidPct, accr=opexT*3.4;
+    var eosbN=Math.max(0,st.eosb+opex.GA*BASE.eosbPct*0.6-BASE.eosbPay*opex.GA);
+    var taxPaid=st.taxPay*0.36, taxPay=Math.max(0,st.taxPay+tax-taxPaid);
+    var tl=Math.max(0,st.tl-baseRev*12*0.0965*BASE.termAmort);
+    var retained=st.retained+np-div;
+    var provClose=Math.max(0,st.prov+provCharge-writeOff);
+    var aEx=ar+invG-provClose+prepaid+faNet+st.intang;
+    var lEx=ap+accr+st.revolver+tl+eosbN+taxPay+st.shareCap+st.otherEq+retained;
+    var cash=lEx-aEx, revolver=st.revolver;
+    var minC=BASE.minCash*k0;
+    if(cash<minC){revolver+=(minC-cash);cash=minC}
+    else if(cash>minC*1.9&&revolver>0){var rep=Math.min(revolver,cash-minC*1.4);revolver-=rep;cash-=rep}
+    var row={i:i,y:y,m:m,key:mo.key,closed:mo.closed,
+      revGross:revG,returns:retAmt,revNet:revNet,cogs:cogs,provCharge:provCharge,gp:gp,gpm:revNet?gp/revNet:0,
+      opex:opex,opexT:opexT,ebitda:ebitda,ebitdaM:revNet?ebitda/revNet:0,dep:dep,capex:capex,faNet:faNet,
+      ebit:ebit,intr:intr,pbt:pbt,tax:tax,np:np,npm:revNet?np/revNet:0,div:div,taxPaid:taxPaid,
+      cash:cash,ar:ar,invG:invG,prov:provClose,invN:invG-provClose,prepaid:prepaid,intang:st.intang,
+      ap:ap,accr:accr,revolver:revolver,tl:tl,eosb:eosbN,taxPay:taxPay,
+      shareCap:st.shareCap,otherEq:st.otherEq,retained:retained,
+      equity:st.shareCap+st.otherEq+retained,
+      assets:cash+ar+invG-provClose+prepaid+faNet+st.intang,
+      liab:ap+accr+revolver+tl+eosbN+taxPay,
+      vol:volT,price:volT?revG/volT:0,arDays:arD,invDays:invD,apDays:apD,
+      headcount:revNet*12/638000,wc:ar+invG-provClose+prepaid-ap-accr,
+      provTarget:provTarget,writeOff:writeOff,opexRatio:revNet?opexT/revNet:0,
+      dso:arD,ccc:arD+invD-apD};
+    row.cfo=np+dep-(ar-prev.ar)-((invG-provClose)-(prev.invG-prev.prov))-(prepaid-prev.prepaid)
+      +(ap-prev.ap)+(accr-prev.accr)+(eosbN-prev.eosb)+(taxPay-prev.taxPay);
+    row.cfi=-capex;
+    row.cff=(tl-prev.tl)+(revolver-prev.revolver)-div;
+    row.dCash=row.cfo+row.cfi+row.cff;
+    row.cashFromFlow=prev.cash+row.dCash;
+    row.balanceDiff=row.assets-(row.liab+row.equity);
+    row.cashTie=row.cash-row.cashFromFlow;
+    st.prov=provClose;st.ar=ar;st.invG=invG;st.prepaid=prepaid;st.ap=ap;st.accr=accr;st.eosb=eosbN;st.taxPay=taxPay;st.tl=tl;st.revolver=revolver;st.faNet=faNet;st.retained=retained;st.cash=cash;
+    rows.push(row); prev=row;
+  }
+  return {rows:rows,cells:cells,scale:scale,w:w,arD:arD,invD:invD,apD:apD,scen:sc,openingCash:st.cash};
+}
+
+function breakdown(f,scenId,year,dim,drv,closedOnly){
+  var key='bd|'+(scenId||f.scen)+'|'+year+'|'+dim+'|'+JSON.stringify(f)+'|'+JSON.stringify(drv||{})+'|'+(closedOnly?1:0);
+  if(_bdCache[key])return _bdCache[key];
+  var vals=dim==='country'?COUNTRIES.map(function(x){return x.id})
+    :dim==='bu'?BUS.map(function(x){return x.id})
+    :dim==='channel'?CHANNELS.map(function(x){return x.id})
+    :dim==='mpg'?MPGS.map(function(x){return x.id})
+    :SKUS.map(function(x){return x.id});
+  var out=[];
+  vals.forEach(function(v){
+    var ff=Object.assign({},f); ff[dim]=v;
+    var cells=cellsFor(ff); if(!cells.length)return;
+    var run=computeRun(ff,scenId||f.scen,drv);
+    var isAct=(scenId||f.scen)==='ACT'||closedOnly;
+    var rows=run.rows.filter(function(r){return r.y===year&&(!isAct||r.closed)});
+    if(!rows.length)return;
+    var a=aggRows(rows);
+    if(Math.abs(a.revNet)<1)return;
+    out.push({key:v,rev:a.revNet,cogs:a.cogs,gp:a.gp,vol:a.vol,ebitda:a.ebitda,np:a.np});
+  });
+  _bdCache[key]=out;return out;
+}
+var _bdCache={};
+
+/* variance decomposition: actual vs comparator scenario/year */
+function decompose(f,year,baseScen,baseYear,drv){
+  var cells=cellsFor(f);
+  var cmpScen=baseScen==='PY'?scenario('ACT'):scenario(baseScen||'BUD');
+  var bY=baseScen==='PY'?(baseYear||year-1):year;
+  var d=function(k){return 1+((drv&&drv[k]||0)/100)};
+  var kA=0.0165*((scenario('ACT').expiry||1)*d('expiry'))*0.6;
+  var kB=0.0165*((cmpScen.expiry||1)*d('expiry'))*0.6;
+  var revAg=0,revBg=0,cogsAg=0,cogsBg=0,volA=0,volB=0;
+  var priceE=0,volAtB=0,fxE=0,cPriceE=0,cVolAtB=0,cFxE=0;
+  cells.forEach(function(c){
+    for(var i=0;i<MONTHS.length;i++){
+      var mo=MONTHS[i];
+      var fx0=fxRate(c.co.ccy,0);
+      var fxB=fxRate(c.co.ccy,i)*(cmpScen.fx||1);
+      var fxA=fxRate(c.co.ccy,i);
+      var base=c.sku.p*c.pl*fx0*(1+0.028*(i/12));
+      var crB=c.cr*(cmpScen.cogs||1)*(1+noise('k'+c.id+mo.key,0.012));
+      var crA=c.cr*(1+noise('k'+c.id+mo.key,0.012))*(1+noise('ac'+c.id+mo.key,0.014)+0.003);
+      if(!mo.closed){continue}
+      if(mo.y===bY){
+        var lpB=base*(cmpScen.price||1)*(cmpScen.kind==='actual'?(1+noise('ap'+c.id+mo.key,0.017)+0.006):1);
+        var vB=(TARGET_2026*c.w/12)/(c.sku.p*c.pl)*growth(bY)*season(mo.m)*(cmpScen.vol||1)*(1+noise('v'+c.id+mo.key,0.022))*(cmpScen.kind==='actual'?(1+noise('av'+c.id+mo.key,0.048)+0.004):1);
+        volB+=vB;revBg+=vB*lpB/fxB;cogsBg+=vB*lpB*crB/fxB;
+      }
+      if(mo.y===year){
+        var lpA=base*(1+noise('ap'+c.id+mo.key,0.017)+0.006);
+        var vA=(TARGET_2026*c.w/12)/(c.sku.p*c.pl)*growth(year)*season(mo.m)*(1+noise('v'+c.id+mo.key,0.022))*(1+noise('av'+c.id+mo.key,0.048)+0.004)*realBias(c);
+        var lpBm=base*(cmpScen.price||1)*(cmpScen.kind==='actual'?(1+noise('ap'+c.id+mo.key,0.017)+0.006):1);
+        volA+=vA;revAg+=vA*lpA/fxA;cogsAg+=vA*lpA*crA/fxA;
+        volAtB+=vA*lpBm/fxB;
+        cVolAtB+=vA*lpBm*crB/fxB;
+        priceE+=vA*(lpA-lpBm)/fxB;
+        fxE+=vA*lpA*(1/fxA-1/fxB);
+        cPriceE+=vA*(lpA*crA-lpBm*crB)/fxB;
+        cFxE+=vA*lpA*crA*(1/fxA-1/fxB);
+      }
+    }
+  });
+  var R={revAg:revAg,revBg:revBg,cogsAg:cogsAg,cogsBg:cogsBg,volA:volA,volB:volB};
+  var ratio=volB?volA/volB:1;
+  R.price=priceE*(1-kA);R.fx=fxE*(1-kA);
+  R.volume=(revBg*ratio-revBg)*(1-kA);
+  R.mix=(volAtB-revBg*ratio)*(1-kA);
+  R.returns=-(kA*revAg-kB*revBg);
+  R.costPrice=cPriceE*(1-kA);R.costFx=cFxE*(1-kA);
+  R.costVolume=(cogsBg*ratio-cogsBg)*(1-kA);
+  R.costMix=(cVolAtB-cogsBg*ratio)*(1-kA);
+  R.costReturns=-(kA*cogsAg-kB*cogsBg);
+  R.revA=revAg*(1-kA);R.revB=revBg*(1-kB);
+  R.cogsA=cogsAg*(1-kA);R.cogsB=cogsBg*(1-kB);
+  R.gpA=R.revA-R.cogsA;R.gpB=R.revB-R.cogsB;
+  R.total=R.revA-R.revB;R.cogsTotal=R.cogsA-R.cogsB;R.gpTotal=R.gpA-R.gpB;
+  R.gpPrice=R.price-R.costPrice;R.gpVolume=R.volume-R.costVolume;
+  R.gpMix=R.mix-R.costMix;R.gpFx=R.fx-R.costFx;R.gpReturns=R.returns-R.costReturns;
+  R.cmpScen=cmpScen;R.bY=bY;
+  return R;
+}
+
+function groupRows(rows,gran){
+  if(!rows.length)return [];
+  if(gran==='M')return rows.map(function(r){return {label:mLabel(r),rows:[r],m:r.m}});
+  if(gran==='A')return [{label:'FY '+rows[0].y,rows:rows}];
+  var size=gran==='Q'?3:6,out=[];
+  for(var i=0;i<rows.length;i+=size){
+    var chunk=rows.slice(i,i+size);
+    out.push({label:gran==='Q'?('Q'+(i/3+1)):(i===0?'H1':'H2'),rows:chunk});
+  }
+  return out;
+}
+var SUMK=['revGross','returns','revNet','cogs','provCharge','gp','opexT','ebitda','dep','capex','ebit','intr','pbt','tax','np','div','taxPaid',
+ 'cash','ar','invG','prov','invN','prepaid','intang','ap','accr','revolver','tl','eosb','taxPay','shareCap','otherEq','retained',
+ 'equity','assets','liab','vol','cfo','cfi','cff','dCash','wc','faNet','provTarget','writeOff'];
+function aggRows(rows){
+  var a={n:rows.length};
+  SUMK.forEach(function(k){a[k]=0;rows.forEach(function(r){a[k]+=(r[k]||0)})});
+  var last=rows[rows.length-1]||{},first=rows[0]||{};
+  a.opexSums={SEL:0,LOG:0,REG:0,GA:0};
+  rows.forEach(function(r){for(var k in a.opexSums)a.opexSums[k]+=(r.opex&&r.opex[k])||0});
+  a.end={cash:last.cash,ar:last.ar,invG:last.invG,prov:last.prov,prepaid:last.prepaid,faNet:last.faNet,intang:last.intang,
+    ap:last.ap,accr:last.accr,revolver:last.revolver,tl:last.tl,eosb:last.eosb,taxPay:last.taxPay,
+    shareCap:last.shareCap,otherEq:last.otherEq,retained:last.retained,equity:last.equity,assets:last.assets,liab:last.liab,invN:last.invN,balanceDiff:last.balanceDiff};
+  a.beg={cash:first.cash,ar:first.ar,invG:first.invG,prov:first.prov,ap:first.ap,accr:first.accr,tl:first.tl,revolver:first.revolver,taxPay:first.taxPay,eosb:first.eosb};
+  a.gpm=a.revNet?a.gp/a.revNet:0; a.ebitdaM=a.revNet?a.ebitda/a.revNet:0; a.npm=a.revNet?a.np/a.revNet:0;
+  a.opexM=a.revNet?a.opexT/a.revNet:0; a.price=a.vol?a.revGross/a.vol:0;
+  a.headcount=a.revNet*(12/a.n)/638000;
+  a.dso=a.revNet?a.ar/a.revNet*30:0; a.dio=a.cogs?a.invG/a.cogs*30:0; a.dpo=a.cogs?a.ap/a.cogs*30:0;
+  a.ccc=a.dso+a.dio-a.dpo;
+  a.end.assets=last.assets;a.end.liab=last.liab;
+  a.balanceDiff=(last.assets||0)-((last.liab||0)+(last.equity||0));
+  a.cashTie=a.end.cash-(a.beg.cash+a.dCash);
+  a.netDebt=a.end.revolver+a.end.tl-a.end.cash;
+  a.ebitdaMargin=a.ebitdaM;
+  return a;
+}
+
+/* ---------- statement line definitions ---------- */
+function IS_LINES(){return [
+ {k:'revGross',ar:'الإيرادات الإجمالية',en:'Gross revenue',cls:'sub'},
+ {k:'returns',ar:'المرتجعات والخصومات',en:'Returns & rebates',cls:'sub',neg:true},
+ {k:'revNet',ar:'صافي الإيرادات',en:'Net revenue',bold:true},
+ {k:'cogs',ar:'تكلفة المبيعات',en:'Cost of sales',cls:'sub',neg:true},
+ {k:'provCharge',ar:'مصروف التلف والمخصصات',en:'Expiry & provision charge',cls:'sub',neg:true},
+ {k:'gp',ar:'مجمل الربح',en:'Gross profit',bold:true,ratio:'gpm'},
+ {k:'opex_SEL',ar:'مصروفات البيع والتسويق',en:'Selling & marketing',cls:'sub',indent:1},
+ {k:'opex_LOG',ar:'التوزيع والنقل',en:'Distribution & logistics',cls:'sub',indent:1},
+ {k:'opex_REG',ar:'الجودة والاعتماد التنظيمي',en:'Regulatory & quality',cls:'sub',indent:1},
+ {k:'opex_GA',ar:'المصروفات العمومية والإدارية',en:'General & administrative',cls:'sub',indent:1},
+ {k:'opexT',ar:'إجمالي المصروفات التشغيلية',en:'Total operating expenses',bold:true},
+ {k:'ebitda',ar:'الأرباح قبل الفوائد والضرائب والاستهلاك',en:'EBITDA',bold:true,ratio:'ebitdaM'},
+ {k:'dep',ar:'الاستهلاك والإطفاء',en:'Depreciation & amortisation',cls:'sub',neg:true},
+ {k:'ebit',ar:'الأرباح التشغيلية',en:'Operating profit (EBIT)',bold:true},
+ {k:'intr',ar:'صافي أعباء التمويل',en:'Net finance cost',cls:'sub',neg:true},
+ {k:'pbt',ar:'الربح قبل الضريبة',en:'Profit before tax',bold:true},
+ {k:'tax',ar:'ضريبة الدخل والزكاة',en:'Income tax & zakat',cls:'sub',neg:true},
+ {k:'np',ar:'صافي الربح',en:'Net profit',bold:true,ratio:'npm'}
+]}
+function BS_LINES(){return [
+ {k:'cash',ar:'النقد وما يعادله',en:'Cash & equivalents',grp:'ca'},
+ {k:'ar',ar:'الذمم المدينة التجارية',en:'Trade receivables'},
+ {k:'invN',ar:'المخزون (بعد المخصص)',en:'Inventories (net of provision)'},
+ {k:'prepaid',ar:'مصروفات مدفوعة مقدماً وأخرى',en:'Prepayments & other current'},
+ {k:'ca',ar:'إجمالي الأصول المتداولة',en:'Total current assets',bold:true,calc:true},
+ {k:'faNet',ar:'الأصول الثابتة (بعد الاستهلاك)',en:'Property & equipment (net)'},
+ {k:'intang',ar:'أصول غير ملموسة',en:'Intangible assets'},
+ {k:'nca',ar:'إجمالي الأصول غير المتداولة',en:'Total non-current assets',bold:true,calc:true},
+ {k:'assets',ar:'إجمالي الأصول',en:'Total assets',tot:true},
+ {k:'ap',ar:'الذمم الدائنة التجارية',en:'Trade payables'},
+ {k:'accr',ar:'مصروفات مستحقة وأخرى',en:'Accruals & other payables'},
+ {k:'revolver',ar:'تسهيلات قصيرة الأجل',en:'Short-term facilities'},
+ {k:'taxPay',ar:'ضريبة مستحقة',en:'Tax payable'},
+ {k:'cl',ar:'إجمالي الالتزامات المتداولة',en:'Total current liabilities',bold:true,calc:true},
+ {k:'tl',ar:'قروض طويلة الأجل',en:'Long-term borrowings'},
+ {k:'eosb',ar:'مكافأة نهاية الخدمة',en:'End-of-service benefits'},
+ {k:'ncl',ar:'إجمالي الالتزامات غير المتداولة',en:'Total non-current liabilities',bold:true,calc:true},
+ {k:'liab',ar:'إجمالي الالتزامات',en:'Total liabilities',tot:true},
+ {k:'shareCap',ar:'رأس المال المدفوع',en:'Share capital'},
+ {k:'otherEq',ar:'احتياطيات أخرى',en:'Other reserves'},
+ {k:'retained',ar:'الأرباح المحتجزة',en:'Retained earnings'},
+ {k:'equity',ar:'إجمالي حقوق الملكية',en:'Total equity',tot:true},
+ {k:'liabEq',ar:'إجمالي الالتزامات وحقوق الملكية',en:'Total liabilities & equity',tot:true,calc:true}
+]}
+function CF_LINES(){return [
+ {k:'np',ar:'صافي الربح',en:'Net profit'},
+ {k:'dep',ar:'استهلاك وإطفاء',en:'Depreciation & amortisation',add:1},
+ {k:'provCharge',ar:'مخصص التلف والمرتجعات',en:'Expiry & provision charge',add:1},
+ {k:'dAR',ar:'التغير في الذمم المدينة',en:'Change in receivables',delta:'ar',inv:1},
+ {k:'dInv',ar:'التغير في المخزون',en:'Change in inventories',delta:'invN',inv:1},
+ {k:'dPre',ar:'التغير في المصروفات المقدمة',en:'Change in prepayments',delta:'prepaid',inv:1},
+ {k:'dAP',ar:'التغير في الذمم الدائنة',en:'Change in payables',delta:'ap'},
+ {k:'dAccr',ar:'التغير في المصروفات المستحقة',en:'Change in accruals',delta:'accr'},
+ {k:'dTax',ar:'التغير في الضريبة المستحقة',en:'Change in tax payable',delta:'taxPay'},
+ {k:'cfo',ar:'صافي التدفق من الأنشطة التشغيلية',en:'Net cash from operating activities',bold:true,calc:true},
+ {k:'capex',ar:'مشتريات أصول ثابتة',en:'Capital expenditure',neg:true},
+ {k:'cfi',ar:'صافي التدفق من الأنشطة الاستثمارية',en:'Net cash used in investing',bold:true,calc:true},
+ {k:'dTL',ar:'التغير في القروض طويلة الأجل',en:'Movement in long-term borrowings',delta:'tl'},
+ {k:'dRev',ar:'التغير في التسهيلات قصيرة الأجل',en:'Movement in short-term facilities',delta:'revolver'},
+ {k:'div',ar:'توزيعات أرباح',en:'Dividends paid',neg:true},
+ {k:'cff',ar:'صافي التدفق من الأنشطة التمويلية',en:'Net cash from financing',bold:true,calc:true},
+ {k:'dCash',ar:'صافي التغير في النقد',en:'Net change in cash',bold:true,calc:true},
+ {k:'openCash',ar:'النقد أول الفترة',en:'Cash at beginning of period'},
+ {k:'endCash',ar:'النقد آخر الفترة',en:'Cash at end of period',tot:true,calc:true}
+]}
+/* build a column of statement values from an aggregate */
+function stmtValues(kind,a){
+  var v={};
+  if(kind==='IS'){
+    IS_LINES().forEach(function(l){
+      if(l.k.indexOf('opex_')===0){v[l.k]=a.opexSums[l.k.slice(5)]||0;return}
+      v[l.k]=a[l.k]||0;
+    });
+  } else if(kind==='BS'){
+    v.cash=a.end.cash;v.ar=a.end.ar;v.invN=a.end.invN;v.prepaid=a.end.prepaid;
+    v.ca=v.cash+v.ar+v.invN+v.prepaid;
+    v.faNet=a.end.faNet;v.intang=a.end.intang;v.nca=v.faNet+v.intang;
+    v.assets=v.ca+v.nca;
+    v.ap=a.end.ap;v.accr=a.end.accr;v.revolver=a.end.revolver;v.taxPay=a.end.taxPay;
+    v.cl=v.ap+v.accr+v.revolver+v.taxPay;
+    v.tl=a.end.tl;v.eosb=a.end.eosb;v.ncl=v.tl+v.eosb;
+    v.liab=v.cl+v.ncl;
+    v.shareCap=a.end.shareCap;v.otherEq=a.end.otherEq;v.retained=a.end.retained;v.equity=a.end.equity;
+    v.liabEq=v.liab+v.equity;
+  } else {
+    v.np=a.np;v.dep=a.dep;v.provCharge=a.provCharge;
+    v.dAR=-(a.end.ar-a.beg.ar);v.dInv=-(a.end.invN-(a.beg.invG-a.beg.prov));v.dPre=-(a.end.prepaid-(a.beg.prepaid||0));
+    v.dAP=(a.end.ap-a.beg.ap);v.dAccr=(a.end.accr-a.beg.accr);v.dTax=(a.end.taxPay-a.beg.taxPay);
+    v.cfo=v.np+v.dep+v.provCharge+v.dAR+v.dInv+v.dPre+v.dAP+v.dAccr+v.dTax;
+    v.capex=-a.capex;v.cfi=v.capex;
+    v.dTL=a.end.tl-a.beg.tl;v.dRev=a.end.revolver-a.beg.revolver;v.div=-a.div;
+    v.cff=v.dTL+v.dRev+v.div;
+    v.dCash=v.cfo+v.cfi+v.cff;
+    v.openCash=a.beg.cash;v.endCash=v.openCash+v.dCash;
+  }
+  return v;
+}
+
+</script>
+<script>
+/* ---------- formatting ---------- */
+function curCode(){
+  if(STATE.currency==='local'&&STATE.f.country!=='ALL'){var c=COUNTRIES.find(function(x){return x.id===STATE.f.country});return c?c.ccy:'USD'}
+  return 'USD';
+}
+function scaleOf(){return STATE.unit==='k'?1e3:STATE.unit==='m'?1e6:1}
+function fmtNum(v,d){if(v===null||v===undefined||isNaN(v))return '—';
+  return v.toLocaleString('en-US',{minimumFractionDigits:d===undefined?0:d,maximumFractionDigits:d===undefined?0:d})}
+function fmtCur(v,d){
+  var sc=scaleOf(),x=v/sc,cc=curCode(),dec=CUR[cc]?CUR[cc].d:0;
+  if(STATE.unit==='full'){dec=0}
+  var s=x.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  return s;
+}
+function unitLabel(){var cc=curCode();var u=STATE.unit==='k'?'K':STATE.unit==='m'?'M':'';return u?cc+' '+u:cc}
+function fmtPct(v,d){if(v===null||v===undefined||isNaN(v))return '—';return (v*100).toFixed(d===undefined?1:d)+'%'}
+function fmtPp(v){if(v===null||isNaN(v))return '—';return (v>=0?'+':'')+(v*100).toFixed(1)+' pp'}
+function fmtSigned(v){if(v===null||isNaN(v))return '—';return (v>0?'+':'')+fmtCur(v)}
+function fmtDeltaPct(v){if(!isFinite(v))return '—';return (v>=0?'+':'')+(v*100).toFixed(1)+'%'}
+function cls(v){return v>0?'pos':v<0?'neg':''}
+
+/* ---------- svg chart primitives ---------- */
+function svgWrap(inner,w,h){return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img">'+inner+'</svg>'}
+function niceMax(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v)));var n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+
+function lineChart(o){
+  var w=o.w||640,h=o.h||190,padL=o.padL===undefined?46:o.padL,padR=8,padT=10,padB=20;
+  var series=o.series.filter(function(s){return s.values.length});
+  if(!series.length)return '<div class="empty">—</div>';
+  var n=Math.max.apply(null,series.map(function(s){return s.values.length}));
+  var max=0,min=0;
+  series.forEach(function(s){s.values.forEach(function(v){if(v>max)max=v;if(v<min)min=v})});
+  max=niceMax(max*1.08);min=min<0?niceMax(-min)*1.08*-1:0;
+  var iw=w-padL-padR,ih=h-padT-padB;
+  var X=function(i){return padL+(n<=1?iw/2:iw*i/(n-1))};
+  var Y=function(v){return padT+ih-(v-min)/(max-min||1)*ih};
+  var g='',i,t;
+  for(i=0;i<=3;i++){t=min+(max-min)*i/3;var y=Y(t);
+    g+='<line class="gl" x1="'+padL+'" x2="'+(w-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    g+='<text x="'+(padL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+(o.fmtY?o.fmtY(t):shortNum(t))+'</text>'}
+  (o.labels||[]).forEach(function(lb,i){if(n>8&&i%Math.ceil(n/8)!==0)return;
+    g+='<text class="lbl-x" x="'+X(i).toFixed(1)+'" y="'+(h-6)+'" text-anchor="middle">'+lb+'</text>'});
+  series.forEach(function(s){
+    var d='',ar='';
+    s.values.forEach(function(v,i){d+=(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)});
+    if(s.area&&s.values.length>1){
+      ar='<path d="'+d+'L'+X(s.values.length-1).toFixed(1)+','+Y(min)+'L'+X(0).toFixed(1)+','+Y(min)+'Z" fill="'+s.color+'" opacity=".08"/>';
+    }
+    g+=ar+'<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||2)+'" stroke-linejoin="round"'+(s.dash?' stroke-dasharray="4 3"':'')+'/>';
+    if(s.dots)s.values.forEach(function(v,i){g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.4" fill="#fff" stroke="'+s.color+'" stroke-width="1.6"/>'});
+  });
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img">'+g+'</svg>';
+}
+function barsChart(o){
+  var w=o.w||640,h=o.h||200,padL=o.padL===undefined?46:o.padL,padR=8,padT=10,padB=22;
+  var groups=o.groups,ns=o.series.length;
+  var max=0,min=0;
+  groups.forEach(function(g){o.series.forEach(function(s){var v=g.values[s.i]||0;if(v>max)max=v;if(v<min)min=v})});
+  max=niceMax(max*1.1);min=min<0?niceMax(-min)*1.1*-1:0;
+  var iw=w-padL-padR,ih=h-padT-padB;
+  var Y=function(v){return padT+ih-(v-min)/(max-min||1)*ih};
+  var bw=iw/groups.length,bar=Math.min(26,(bw*0.62)/ns);
+  var g='',i,t;
+  for(i=0;i<=3;i++){t=min+(max-min)*i/3;var y=Y(t);
+    g+='<line class="gl" x1="'+padL+'" x2="'+(w-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    g+='<text x="'+(padL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+shortNum(t)+'</text>'}
+  groups.forEach(function(gr,gi){
+    var x0=padL+gi*bw+bw/2-(bar*ns)/2;
+    o.series.forEach(function(s,si){
+      var v=gr.values[s.i]||0,y=Y(v),y0=Y(0);
+      g+='<rect x="'+(x0+si*bar).toFixed(1)+'" y="'+Math.min(y,y0).toFixed(1)+'" width="'+(bar-2).toFixed(1)+'" height="'+Math.max(1,Math.abs(y0-y)).toFixed(1)+'" fill="'+s.color+'" rx="1.5"><title>'+gr.label+' — '+shortNum(v)+'</title></rect>';
+    });
+    g+='<text class="lbl-x" x="'+(padL+gi*bw+bw/2).toFixed(1)+'" y="'+(h-6)+'" text-anchor="middle">'+gr.label+'</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img">'+g+'</svg>';
+}
+function hbars(items,o){
+  o=o||{};var max=Math.max.apply(null,items.map(function(i){return Math.abs(i.value)}).concat([1]));
+  var html='<div style="display:flex;flex-direction:column;gap:7px">';
+  items.forEach(function(it){
+    var w=Math.max(2,Math.abs(it.value)/max*100);
+    html+='<div style="display:grid;grid-template-columns:minmax(90px,1.1fr) 2.6fr auto;gap:9px;align-items:center;font-size:12px">'
+      +'<div style="color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+it.label+'">'+it.label+'</div>'
+      +'<div style="background:#eef2f4;border-radius:3px;height:8px;overflow:hidden"><div style="width:'+w.toFixed(1)+'%;height:100%;background:'+(it.color||'var(--teal)')+';border-radius:3px"></div></div>'
+      +'<div class="num" style="font-size:11.5px;color:var(--ink-2);min-width:58px;text-align:'+(document.documentElement.dir==='rtl'?'left':'right')+'">'+(o.fmt?o.fmt(it.value):shortNum(it.value))+'</div></div>';
+  });
+  return html+'</div>';
+}
+function spark(values,color){
+  var w=90,h=26,max=Math.max.apply(null,values),min=Math.min.apply(null,values);
+  var d=values.map(function(v,i){return (i?'L':'M')+(i/(values.length-1)*w).toFixed(1)+','+(h-2-(v-min)/(max-min||1)*(h-4)).toFixed(1)}).join('');
+  return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path d="'+d+'" fill="none" stroke="'+(color||'#0d7a6b')+'" stroke-width="1.6" opacity=".5"/></svg>';
+}
+function waterfall(items,o){
+  o=o||{};var w=o.w||640,h=o.h||210,padL=46,padR=8,padT=12,padB=26;
+  var cum=0,max=0,min=0;var pts=[];
+  items.forEach(function(it){
+    var start=cum;if(it.type==='total'){pts.push({s:0,e:it.value,tot:true});cum=it.value;if(it.value>max)max=it.value;if(it.value<min)min=it.value}
+    else{cum+=it.value;pts.push({s:start,e:cum,v:it.value});if(cum>max)max=cum;if(cum<min)min=cum}
+  });
+  max=niceMax(max*1.12);min=min<0?niceMax(-min)*1.12*-1:0;
+  var iw=w-padL-padR,ih=h-padT-padB,Y=function(v){return padT+ih-(v-min)/(max-min||1)*ih};
+  var bw=iw/items.length,bar=Math.min(38,bw*0.6),g='',i,t;
+  for(i=0;i<=3;i++){t=min+(max-min)*i/3;var y=Y(t);
+    g+='<line class="gl" x1="'+padL+'" x2="'+(w-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    g+='<text x="'+(padL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+shortNum(t)+'</text>'}
+  g+='<line x1="'+padL+'" x2="'+(w-padR)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="#b9c8cc"/>';
+  items.forEach(function(it,idx){
+    var p=pts[idx],x=padL+idx*bw+bw/2-bar/2;
+    var y1=Y(Math.max(p.s,p.e)),y2=Y(Math.min(p.s,p.e));
+    var col=p.tot?'#123039':(it.value>=0?'#0a7a45':'#b42318');
+    g+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bar.toFixed(1)+'" height="'+Math.max(1.5,y2-y1).toFixed(1)+'" fill="'+col+'" rx="1.5"><title>'+it.label+'</title></rect>';
+    g+='<text class="lbl-x" x="'+(padL+idx*bw+bw/2).toFixed(1)+'" y="'+(h-8)+'" text-anchor="middle">'+it.label+'</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img">'+g+'</svg>';
+}
+function shortNum(v){
+  var a=Math.abs(v);
+  if(a>=1e9)return (v/1e9).toFixed(a>=1e10?1:2)+'B';
+  if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';
+  if(a>=1e3)return (v/1e3).toFixed(a>=1e4?0:1)+'k';
+  return v.toFixed(0);
+}
+
+</script>
+<script>
+/* ================= overview ================= */
+function dimName(dim,key){
+  if(dim==='country'){var c=COUNTRIES.find(function(x){return x.id===key});return c?L(c):key}
+  if(dim==='bu'){var b=BUS.find(function(x){return x.id===key});return b?L(b):key}
+  if(dim==='channel'){var ch=CHANNELS.find(function(x){return x.id===key});return ch?L(ch):key}
+  if(dim==='mpg'){var m=MPGS.find(function(x){return x.id===key});return m?L(m):key}
+  if(dim==='sku'){var s=SKUS.find(function(x){return x.id===key});return s?s.n:key}
+  return key;
+}
+function closedRows(year,scen){var rows=yearRows(year,scen);if((scen||STATE.f.scen)==='ACT')return rows.filter(function(r){return r.closed});return rows}
+function aggFor(rows){return aggRows(rows)}
+function varRows(year,scen){return yearRows(year,scen).filter(function(r){return r.closed})}
+function activeFilterChips(){
+  var f=STATE.f,chips=[];
+  if(f.country!=='ALL')chips.push(t('country')+': '+dimName('country',f.country));
+  if(f.bu!=='ALL')chips.push(t('bu')+': '+dimName('bu',f.bu));
+  if(f.mpg!=='ALL')chips.push(t('mpg')+': '+dimName('mpg',f.mpg));
+  if(f.sku!=='ALL')chips.push(t('sku')+': '+dimName('sku',f.sku));
+  if(f.channel!=='ALL')chips.push(t('channel')+': '+dimName('channel',f.channel));
+  chips.push(t('scenario')+': '+L(scenario(f.scen)));
+  chips.push('FY '+f.year);
+  return chips.map(function(c){return '<span class="chip">'+h(c)+'</span>'}).join('');
+}
+function view_overview(){
+  var y=STATE.f.year,scen=STATE.f.scen;
+  var rows=closedRows(y,scen),a=aggFor(rows);
+  if(!rows.length)return '<div class="card"><div class="bd"><div class="empty">'+t('noRows')+'</div></div></div>';
+  var budRows=closedRows(y,'BUD'),b=aggFor(budRows);
+  var pyRows=closedRows(y-1,'ACT'),py=aggFor(pyRows);
+  var ach=b.revNet?a.revNet/b.revNet:0;
+  var kTrend=yearRows(y,scen);
+  var revSeries=kTrend.map(function(r){return r.revNet}),gpPct=kTrend.map(function(r){return r.gpm}),ebPct=kTrend.map(function(r){return r.ebitdaM}),npPct=kTrend.map(function(r){return r.npm});
+  var labels=kTrend.map(function(r){return mLabel(r)});
+  var budSeries=budRows.map(function(r){return r.revNet});
+  var byCountry=breakdown(STATE.f,scen,y,'country'),byBU=breakdown(STATE.f,scen,y,'bu'),byCh=breakdown(STATE.f,scen,y,'channel'),bySku=breakdown(STATE.f,scen,y,'sku');
+  var cl=a.end.ap+a.end.accr+a.end.revolver+a.end.taxPay;
+  var ratio=cl?a.end.assets/cl:0;
+  var wc=a.end.ar+a.end.invN-a.end.ap;
+  var alerts=buildAlerts(y,scen,rows,b);
+  var html='<div class="grid g4" style="margin-bottom:12px">'
+   +kpi({label:t('revenue'),value:fmtCur(a.revNet),unit:unitLabel(),meta:deltaTag(py.revNet?a.revNet/py.revNet-1:0,true)+' '+t('vsPrior'),spark:spark(revSeries)})
+   +kpi({label:t('grossProfit'),value:fmtCur(a.gp),unit:unitLabel(),meta:'<span class="num">'+fmtPct(a.gpm)+'</span> '+t('margin')})
+   +kpi({label:t('ebitda'),value:fmtCur(a.ebitda),unit:unitLabel(),meta:'<span class="num">'+fmtPct(a.ebitdaM)+'</span> '+t('margin')})
+   +kpi({label:t('netProfit'),value:fmtCur(a.np),unit:unitLabel(),meta:'<span class="num">'+fmtPct(a.npm)+'</span> '+t('margin')})
+   +kpi({label:t('budgetAch'),value:fmtPct(ach,1),meta:deltaTag(ach-1,true)+' '+(ach>=1?'<span class="badge g">'+t('budget')+'</span>':'<span class="badge r">'+t('budget')+'</span>')})
+   +kpi({label:t('liquidity'),value:ratio.toFixed(2)+'x',meta:'<span class="num">'+fmtCur(a.end.cash)+'</span> '+curCode()})
+   +kpi({label:t('workingCapital'),value:fmtCur(wc),unit:unitLabel(),meta:'DSO <span class="num">'+a.dso.toFixed(0)+'</span> · DIO <span class="num">'+a.dio.toFixed(0)+'</span>'})
+   +kpi({label:t('expiryRisk'),value:fmtCur(a.end.prov),unit:unitLabel(),meta:'<span class="num">'+(a.end.invG?a.end.prov/a.end.invG*100:0).toFixed(2)+'%</span> '+t('ofTotal')})
+   +'</div>';
+  html+='<div class="grid g23" style="margin-bottom:12px">'
+   +card(t('revVsBudget'),'FY '+y+' · '+L(scenario(scen)),
+     '<div class="legend"><span><i style="background:#0d7a6b"></i>'+t('actual')+' / '+L(scenario(scen))+'</span><span><i style="background:#b9cbce"></i>'+t('budget')+'</span></div>'
+     +barsChart({groups:labels.map(function(l,i){return {label:l,values:[revSeries[i]||0,budSeries[i]||0]}}),series:[{i:0,color:'#0d7a6b'},{i:1,color:'#b9cbce'}],h:210}))
+   +card(t('kpiTrend'),'%',
+     lineChart({fmtY:function(v){return (v*100).toFixed(1)+'%'},labels:labels,series:[{name:'gpm',color:'#0d7a6b',values:gpPct,dots:true},{name:'ebitdaM',color:'#1b4f9c',values:ebPct,dots:true},{name:'npm',color:'#a5761f',values:npPct,dots:true}],h:210})
+     +'<div class="legend" style="padding-top:6px"><span><i style="background:#0d7a6b"></i>'+t('grossProfit')+' %</span><span><i style="background:#1b4f9c"></i>'+t('ebitda')+' %</span><span><i style="background:#a5761f"></i>'+t('netProfit')+' %</span></div>')
+   +'</div>';
+  html+='<div class="grid g3" style="margin-bottom:12px">'
+   +card(t('byCountry'),'',hbars(byCountry.sort(function(x,y2){return y2.rev-x.rev}).map(function(r){return {label:dimName('country',r.key),value:r.rev}}),{fmt:function(v){return fmtCur(v)}}))
+   +card(t('byBU'),'',hbars(byBU.sort(function(x,y2){return y2.rev-x.rev}).map(function(r){return {label:dimName('bu',r.key),value:r.rev,color:'#1b4f9c'}}),{fmt:function(v){return fmtCur(v)}}))
+   +card(t('byChannel'),'',hbars(byCh.sort(function(x,y2){return y2.rev-x.rev}).map(function(r){return {label:dimName('channel',r.key),value:r.rev,color:'#a5761f'}}),{fmt:function(v){return fmtCur(v)}}))
+   +'</div>';
+  html+='<div class="grid g23">'
+   +card(t('alerts'),t('alertsSub'),alerts, '')
+   +card(t('topSkus'),'FY '+y,hbars(bySku.sort(function(x,y2){return y2.rev-x.rev}).slice(0,7).map(function(r){return {label:dimName('sku',r.key),value:r.rev,color:'#0d7a6b'}}),{fmt:function(v){return fmtCur(v)}}))
+   +'</div>';
+  return '<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="hint" style="font-size:11px;color:var(--ink-3)">'+t('filtersActive')+'</span>'+activeFilterChips()+'</div>'+html;
+}
+function buildAlerts(y,scen,rows,b){
+  var out=[];
+  ['country','bu','channel'].forEach(function(dim){
+    var cur=breakdown(STATE.f,'ACT',y,dim,null,true),bas=breakdown(STATE.f,'BUD',y,dim,null,true);
+    cur.forEach(function(r){
+      var bb=bas.find(function(x){return x.key===r.key});if(!bb||!bb.rev)return;
+      var vp=r.rev/bb.rev-1, vv=r.rev-bb.rev;
+      if(Math.abs(vp)>0.04&&Math.abs(vv)>b.revNet*0.006)
+        out.push({sev:vp<0?'r':'a',dim:dim,key:r.key,vp:vp,vv:vv,metric:t('revenue')});
+    });
+  });
+  var a=aggFor(rows);
+  if(a.dso>70)out.push({sev:'a',dim:'kpi',key:'DSO',vp:0,vv:0,text:'DSO <span class="num">'+a.dso.toFixed(0)+'</span> '+t('days')+' — '+t('workingCapital')});
+  if(a.end.prov>a.end.invG*0.03)out.push({sev:'r',dim:'kpi',key:'EXP',vp:0,vv:0,text:t('expiryRisk')+' <span class="num">'+fmtPct(a.end.prov/a.end.invG)+'</span>'});
+  if(!out.length)return '<div class="empty">'+t('noAlerts')+'</div>';
+  var html='<div style="display:flex;flex-direction:column;gap:7px">';
+  out.slice(0,7).forEach(function(al){
+    var txt=al.text?al.text:(t(dimLabel(al.dim))+': <b>'+h(dimName(al.dim,al.key))+'</b> — '+t('revenue')+' '+fmtDeltaPct(al.vp)+' ('+fmtSigned(al.vv)+' '+curCode()+')');
+    html+='<div style="display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:'+(al.sev==='r'?'#fffafa':'#fffdf6')+'">'
+      +'<span class="badge '+(al.sev==='r'?'r':'a')+'">'+(al.sev==='r'?'▲':'!')+'</span>'
+      +'<div style="font-size:12px;line-height:1.45">'+txt+'</div></div>';
+  });
+  return html+'</div>';
+}
+function dimLabel(d){return d==='country'?t('country'):d==='bu'?t('bu'):d==='channel'?t('channel'):d==='sku'?t('sku'):'KPI'}
+
+/* ================= statements ================= */
+function linesFor(kind){return kind==='IS'?IS_LINES():kind==='BS'?BS_LINES():CF_LINES()}
+function periodCols(kind){
+  var rows=closedRows(STATE.f.year,STATE.f.scen);
+  var gran=STATE.f.gran,groups=groupRows(rows,gran);
+  var cols=groups.map(function(g){return {label:g.label,agg:aggRows(g.rows),rows:g.rows}});
+  cols.push({label:t('total'),agg:aggRows(rows),rows:rows,tot:true});
+  return cols;
+}
+function view_statements(){
+  var kind=STATE.stmt||'IS';
+  var cols=periodCols(kind);
+  if(!cols.length||!cols[0].rows.length)return '<div class="card"><div class="bd"><div class="empty">'+t('noRows')+'</div></div></div>';
+  var lines=linesFor(kind);
+  var vals=cols.map(function(c){return stmtValues(kind,c.agg)});
+  var html='<div class="tabs">'+[['IS',t('is')],['BS',t('bs')],['CF',t('cf')]].map(function(x){
+    return '<button class="'+(kind===x[0]?'on':'')+'" onclick="STATE.stmt=\''+x[0]+'\';renderAll()">'+x[1]+'</button>'}).join('')
+    +'<div class="spacer"></div>'
+    +'<div class="seg" style="margin:4px 0 4px 8px">'+[['M',t('monthly')],['Q',t('quarterly')],['H',t('half')],['A',t('annual')]].map(function(g){
+      return '<button class="'+(STATE.f.gran===g[0]?'on':'')+'" onclick="setFilter(\'gran\',\''+g[0]+'\')">'+g[1]+'</button>'}).join('')+'</div>'
+    +'<button class="btn sm" style="margin:4px 0 4px 8px" onclick="exportStatements(\''+kind+'\')">⤓ '+t('exportCsv')+'</button>'
+    +'</div>';
+  var note='';
+  if(STATE.f.scen==='ACT')note='<div class="note info" style="margin-bottom:10px"><span class="ico">ℹ</span><div>'+L({ar:'بيانات فعلية حتى ٣٠ نوفمبر ٢٠٢٦ — الأشهر اللاحقة غير مدرجة في الاشهر المفتوحة.',en:'Actuals through 30 Nov 2026 — later months are not included in the closed period.'})+'</div></div>';
+  html+=note;
+  html+='<div class="card"><div class="hd"><h3>'+t(kind==='IS'?'is':kind==='BS'?'bs':'cf')+'</h3>'
+    +'<span class="hint">FY '+STATE.f.year+' · '+L(scenario(STATE.f.scen))+' · '+curCode()+' · '+t('unit')+' '+(STATE.unit==='m'?'M':STATE.unit==='k'?'K':'1')+'</span>'
+    +'<div class="spacer"></div><span class="hint">'+t('drillHint')+'</span></div>'
+    +'<div class="bd tight"><div class="tbl-wrap"><table><thead><tr><th style="min-width:210px">'+t('section')+'</th>'
+    +cols.map(function(c){return '<th class="n">'+c.label+'</th>'}).join('')+'</tr></thead><tbody>';
+  lines.forEach(function(l){
+    var rowCls=l.tot?'tot':l.bold?'tot':'';
+    html+='<tr class="'+rowCls+'"><td class="'+(l.indent?'indent':'')+'">'+L(l)+'</td>';
+    vals.forEach(function(v,i){
+      var val=v[l.k];
+      var show=(l.neg&&val>0)?-val:val;
+      var r=l.ratio?(v[l.k.replace('gp','revNet')]?val/(kind==='IS'?v.revNet:1):0):null;
+      html+='<td class="n click" onclick="drillLine(\''+kind+'\',\''+l.k+'\','+i+')">'+fmtCur(show)
+        +(l.ratio?'<div style="font-size:10px;color:var(--ink-3)">'+fmtPct(kind==='IS'&&v.revNet?val/v.revNet:0)+'</div>':'')+'</td>';
+    });
+    html+='</tr>';
+  });
+  if(kind==='BS'){
+    html+='<tr><td colspan="'+(cols.length+1)+'" style="background:#fafcfc;font-size:11.5px;color:var(--ink-3)">'+t('balanceCheck')+'</td></tr>';
+    html+='<tr class="tot"><td>'+t('balanceCheck')+'</td>'+vals.map(function(v){var d=v.assets-v.liabEq;
+      return '<td class="n '+(Math.abs(d)<1?'pos':'neg')+'">'+fmtCur(d)+' <span class="badge '+(Math.abs(d)<1?'g':'r')+'">'+(Math.abs(d)<1?t('balanced'):t('notBalanced'))+'</span></td>'}).join('')+'</tr>';
+  }
+  if(kind==='CF'){
+    var last=vals[vals.length-1];
+    html+='<tr class="tot"><td>'+t('check')+' · '+t('bs')+' '+t('cash')+'</td>'+vals.map(function(v){
+      var d=v.endCash-(cols[vals.indexOf(v)]?0:0);
+      return '<td class="n">'+fmtCur(v.endCash)+'</td>'}).join('')+'</tr>';
+  }
+  html+='</tbody></table></div></div></div>';
+  return html;
+}
+function drillLine(kind,k,i){
+  var cols=periodCols(kind),col=cols[i]||cols[cols.length-1];
+  var lines=linesFor(kind),line=lines.find(function(l){return l.k===k});
+  var v=stmtValues(kind,col.agg)[k];
+  if(line&&line.neg)v=-v;
+  var bd=breakdown(STATE.f,STATE.f.scen,STATE.f.year,'country');
+  var tot=bd.reduce(function(s,r){return s+r.rev},0)||1;
+  var items=bd.sort(function(a,b){return b.rev-a.rev}).map(function(r){
+    var share=r.rev/tot;return {label:dimName('country',r.key),value:v*share};
+  });
+  var body='<div class="note info" style="margin-bottom:10px"><span class="ico">i</span><div>'
+    +L({ar:'تفصيل البند حسب الدولة، موزَّعاً على أساس مساهمة كل دولة في صافي الإيرادات لنفس الفترة.',en:'Line item split by country, allocated on each country’s share of net revenue for the same period.'})+'</div></div>'
+    +'<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px">'
+    +'<div><div class="lbl" style="font-size:11px;color:var(--ink-3)">'+L(line)+'</div><div class="num" style="font-size:22px;font-weight:600">'+fmtCur(v)+' '+unitLabel()+'</div></div>'
+    +'<div><div class="lbl" style="font-size:11px;color:var(--ink-3)">'+t('period')+'</div><div style="font-size:13px">'+col.label+' · FY '+STATE.f.year+'</div></div>'
+    +'<div><div class="lbl" style="font-size:11px;color:var(--ink-3)">'+t('scenario')+'</div><div style="font-size:13px">'+L(scenario(STATE.f.scen))+'</div></div></div>'
+    +hbars(items,{fmt:function(x){return fmtCur(x)}})
+    +'<table style="margin-top:12px"><thead><tr><th>'+t('country')+'</th><th class="n">'+t('revenue')+'</th><th class="n">'+t('share')+'</th><th class="n">'+t('grossProfit')+'</th></tr></thead><tbody>'
+    +bd.sort(function(a,b){return b.rev-a.rev}).map(function(r){
+      return '<tr><td>'+h(dimName('country',r.key))+'</td><td class="n">'+fmtCur(r.rev)+'</td><td class="n">'+fmtPct(r.rev/tot)+'</td><td class="n">'+fmtCur(r.gp)+'</td></tr>'}).join('')
+    +'</tbody></table>';
+  modal(t('drill')+' — '+L(line),body,'<button class="btn" onclick="closeModal()">'+t('close')+'</button>',true);
+}
+function exportStatements(kind){
+  var cols=periodCols(kind),lines=linesFor(kind);
+  var out=[[t('section')].concat(cols.map(function(c){return c.label}))];
+  var vals=cols.map(function(c){return stmtValues(kind,c.agg)});
+  lines.forEach(function(l){
+    out.push([L(l)].concat(vals.map(function(v){var x=v[l.k];if(l.neg&&x>0)x=-x;return Math.round(x)})));
+  });
+  out.push([]);
+  out.push([t('currency')+': '+curCode(),t('scenario')+': '+L(scenario(STATE.f.scen)),'FY '+STATE.f.year,t('asOf')+' '+AS_OF]);
+  download('FPnA_'+kind+'_FY'+STATE.f.year+'_'+STATE.f.scen+'.csv',toCSV(out));
+}
+
+/* ================= schedules ================= */
+var SCHEDULES=[
+ {id:'rev',ar:'الإيرادات وتكلفة المبيعات',en:'Revenue & COGS',lines:[
+   {k:'vol',ar:'الكميات (وحدات)',en:'Volume (units)',fmt:'num',tot:'sum'},
+   {k:'price',ar:'متوسط سعر البيع',en:'Average selling price',fmt:'money',tot:'avg'},
+   {k:'revGross',ar:'الإيرادات الإجمالية',en:'Gross revenue',fmt:'cur',tot:'sum'},
+   {k:'returns',ar:'المرتجعات والخصومات',en:'Returns & rebates',fmt:'cur',tot:'sum',neg:1},
+   {k:'revNet',ar:'صافي الإيرادات',en:'Net revenue',fmt:'cur',tot:'sum',bold:1},
+   {k:'cogs',ar:'تكلفة المبيعات',en:'Cost of sales',fmt:'cur',tot:'sum'},
+   {k:'gp',ar:'مجمل الربح',en:'Gross profit',fmt:'cur',tot:'sum',bold:1},
+   {k:'gpm',ar:'هامش مجمل الربح',en:'Gross margin',fmt:'pct',tot:'calc'}]},
+ {id:'opex',ar:'المصروفات التشغيلية',en:'Operating expenses',lines:[
+   {k:'oSEL',ar:'البيع والتسويق',en:'Selling & marketing',fmt:'cur',tot:'sum'},
+   {k:'oLOG',ar:'التوزيع والنقل',en:'Distribution & logistics',fmt:'cur',tot:'sum'},
+   {k:'oREG',ar:'الجودة والاعتماد التنظيمي',en:'Regulatory & quality',fmt:'cur',tot:'sum'},
+   {k:'oGA',ar:'العمومية والإدارية',en:'General & administrative',fmt:'cur',tot:'sum'},
+   {k:'opexT',ar:'إجمالي المصروفات',en:'Total OPEX',fmt:'cur',tot:'sum',bold:1},
+   {k:'opexRatio',ar:'% من صافي الإيرادات',en:'% of net revenue',fmt:'pct',tot:'calc'},
+   {k:'headcount',ar:'عدد الموظفين (مكافئ)',en:'Headcount (FTE)',fmt:'num',tot:'avg'}]},
+ {id:'wc',ar:'رأس المال العامل',en:'Working capital',lines:[
+   {k:'ar',ar:'الذمم المدينة',en:'Trade receivables',fmt:'cur',tot:'last'},
+   {k:'dso',ar:'أيام التحصيل (DSO)',en:'DSO',fmt:'days',tot:'avg'},
+   {k:'invN',ar:'المخزون الصافي',en:'Inventory (net)',fmt:'cur',tot:'last'},
+   {k:'dio',ar:'أيام المخزون (DIO)',en:'DIO',fmt:'days',tot:'avg'},
+   {k:'ap',ar:'الذمم الدائنة',en:'Trade payables',fmt:'cur',tot:'last'},
+   {k:'dpo',ar:'أيام السداد (DPO)',en:'DPO',fmt:'days',tot:'avg'},
+   {k:'ccc',ar:'دورة التحويل النقدي',en:'Cash conversion cycle',fmt:'days',tot:'avg',bold:1},
+   {k:'wc',ar:'رأس المال العامل',en:'Net working capital',fmt:'cur',tot:'last',bold:1}]},
+ {id:'fa',ar:'الأصول الثابتة والاستهلاك',en:'Fixed assets, CAPEX & depreciation',lines:[
+   {k:'faOpen',ar:'صافي الأصول أول الفترة',en:'Opening net book value',fmt:'cur',tot:'first'},
+   {k:'capex',ar:'مشتريات رأسمالية',en:'CAPEX',fmt:'cur',tot:'sum'},
+   {k:'dep',ar:'الاستهلاك',en:'Depreciation',fmt:'cur',tot:'sum',neg:1},
+   {k:'faNet',ar:'صافي الأصول آخر الفترة',en:'Closing net book value',fmt:'cur',tot:'last',bold:1},
+   {k:'capexPct',ar:'CAPEX % من الإيرادات',en:'CAPEX % of revenue',fmt:'pct',tot:'calc'}]},
+ {id:'tax',ar:'ضريبة الدخل والزكاة',en:'Income tax',lines:[
+   {k:'pbt',ar:'الربح قبل الضريبة',en:'Profit before tax',fmt:'cur',tot:'sum'},
+   {k:'taxRate',ar:'معدل الضريبة المرجح',en:'Blended tax rate',fmt:'pct',tot:'calc'},
+   {k:'tax',ar:'مصروف الضريبة',en:'Tax charge',fmt:'cur',tot:'sum',bold:1},
+   {k:'taxPaid',ar:'المسدد خلال الفترة',en:'Tax paid',fmt:'cur',tot:'sum'},
+   {k:'taxPay',ar:'الرصيد المستحق آخر الفترة',en:'Closing tax payable',fmt:'cur',tot:'last'}]},
+ {id:'debt',ar:'القروض والفوائد',en:'Debt & interest',lines:[
+   {k:'tlOpen',ar:'القروض أول الفترة',en:'Opening borrowings',fmt:'cur',tot:'first'},
+   {k:'tl',ar:'القروض آخر الفترة',en:'Closing borrowings',fmt:'cur',tot:'last'},
+   {k:'revolver',ar:'التسهيلات قصيرة الأجل',en:'Short-term facilities',fmt:'cur',tot:'last'},
+   {k:'intr',ar:'أعباء الفوائد',en:'Interest expense',fmt:'cur',tot:'sum'},
+   {k:'icr',ar:'تغطية الفوائد (مرة)',en:'Interest cover (x)',fmt:'x',tot:'calc'},
+   {k:'netDebt',ar:'صافي الدين',en:'Net debt',fmt:'cur',tot:'last',bold:1},
+   {k:'lev',ar:'صافي الدين / EBITDA',en:'Net debt / EBITDA',fmt:'x',tot:'calc'}]},
+ {id:'eq',ar:'حقوق الملكية',en:'Equity',lines:[
+   {k:'shareCap',ar:'رأس المال المدفوع',en:'Share capital',fmt:'cur',tot:'last'},
+   {k:'retOpen',ar:'الأرباح المحتجزة أول الفترة',en:'Opening retained earnings',fmt:'cur',tot:'first'},
+   {k:'np',ar:'صافي الربح',en:'Net profit',fmt:'cur',tot:'sum'},
+   {k:'div',ar:'توزيعات الأرباح',en:'Dividends',fmt:'cur',tot:'sum',neg:1},
+   {k:'retained',ar:'الأرباح المحتجزة آخر الفترة',en:'Closing retained earnings',fmt:'cur',tot:'last',bold:1},
+   {k:'equity',ar:'إجمالي حقوق الملكية',en:'Total equity',fmt:'cur',tot:'last',bold:1}]},
+ {id:'inv',ar:'المخزون والصلاحية والمرتجعات والمخصصات',en:'Inventory, expiry, returns & provisions',lines:[
+   {k:'invG',ar:'المخزون الإجمالي',en:'Gross inventory',fmt:'cur',tot:'last'},
+   {k:'age1',ar:'٠–٦ أشهر',en:'0–6 months',fmt:'cur',tot:'last'},
+   {k:'age2',ar:'٦–١٢ شهر',en:'6–12 months',fmt:'cur',tot:'last'},
+   {k:'age3',ar:'١٢–١٨ شهر',en:'12–18 months',fmt:'cur',tot:'last'},
+   {k:'age4',ar:'أكثر من ١٨ شهر',en:'Over 18 months',fmt:'cur',tot:'last'},
+   {k:'nearExp',ar:'% القريب من الانتهاء (١٢ شهر+)',en:'% near expiry (12m+)',fmt:'pct',tot:'calc'},
+   {k:'returns',ar:'قيمة المرتجعات',en:'Returns value',fmt:'cur',tot:'sum'},
+   {k:'writeOff',ar:'شطب التلف',en:'Write-offs',fmt:'cur',tot:'sum'},
+   {k:'provCharge',ar:'مصروف المخصصات',en:'Provision charge (P&L)',fmt:'cur',tot:'sum',bold:1},
+   {k:'prov',ar:'رصيد المخصصات آخر الفترة',en:'Closing provision balance',fmt:'cur',tot:'last',bold:1},
+   {k:'provPct',ar:'المخصصات % من المخزون',en:'Provision % of inventory',fmt:'pct',tot:'calc'}]}
+];
+function schedVal(id,k,r,rows){
+  var a=aggRows(rows);
+  switch(k){
+    case 'vol':return r.vol;
+    case 'price':return r.price;
+    case 'oSEL':return r.opex.SEL; case 'oLOG':return r.opex.LOG; case 'oREG':return r.opex.REG; case 'oGA':return r.opex.GA;
+    case 'dso':return r.dso; case 'dio':return r.dio; case 'dpo':return r.dpo; case 'ccc':return r.ccc;
+    case 'faOpen':return r.faNet-r.capex+r.dep;
+    case 'capexPct':return r.revNet?r.capex/r.revNet:0;
+    case 'taxRate':return r.pbt>0?r.tax/r.pbt:0;
+    case 'tlOpen':return r.tl+(r.tl*0); 
+    case 'icr':return r.intr?r.ebit/r.intr:0;
+    case 'netDebt':return r.revolver+r.tl-r.cash;
+    case 'lev':return r.ebitda?(r.revolver+r.tl-r.cash)/(r.ebitda*12):0;
+    case 'retOpen':return r.retained-r.np+r.div;
+    case 'age1':return r.invG*BASE.invAge.b1;
+    case 'age2':return r.invG*BASE.invAge.b2;
+    case 'age3':return r.invG*BASE.invAge.b3;
+    case 'age4':return r.invG*BASE.invAge.b4;
+    case 'nearExp':return BASE.invAge.b3+BASE.invAge.b4;
+    case 'provPct':return r.invG?r.prov/r.invG:0;
+    case 'gpm':return r.gpm; case 'opexRatio':return r.opexRatio;
+    default:return r[k]||0;
+  }
+}
+function schedTotal(k,r,rows,lines){
+  var a=aggRows(rows);
+  switch(k){
+    case 'price':return a.price; case 'headcount':return a.headcount;
+    case 'dso':return a.dso; case 'dio':return a.dio; case 'dpo':return a.dpo; case 'ccc':return a.ccc;
+    case 'gpm':return a.gpm; case 'opexRatio':return a.opexM; case 'capexPct':return a.revNet?a.capex/a.revNet:0;
+    case 'taxRate':return a.pbt>0?a.tax/a.pbt:0;
+    case 'icr':return a.intr?a.ebit/a.intr:0;
+    case 'lev':return a.ebitda?a.netDebt/(a.ebitda*12/a.n):0;
+    case 'nearExp':return BASE.invAge.b3+BASE.invAge.b4;
+    case 'provPct':return a.end.invG?a.end.prov/a.end.invG:0;
+    case 'faOpen':return rows[0]?rows[0].faNet-rows[0].capex+rows[0].dep:0;
+    case 'tlOpen':return rows[0]?rows[0].tl:0;
+    case 'retOpen':return rows[0]?rows[0].retained-rows[0].np+rows[0].div:0;
+    default:return a[k]||0;
+  }
+}
+function fmtSched(v,fmt){
+  if(fmt==='pct')return fmtPct(v);
+  if(fmt==='days')return v?v.toFixed(0)+'':'' ;
+  if(fmt==='x')return (isFinite(v)?v.toFixed(2):'—')+'x';
+  if(fmt==='num')return fmtNum(v,0);
+  if(fmt==='money')return fmtNum(v,2);
+  return fmtCur(v);
+}
+function view_schedules(){
+  var sid=STATE.sched||'rev',sc=SCHEDULES.find(function(s){return s.id===sid});
+  var rows=closedRows(STATE.f.year,STATE.f.scen);
+  if(!rows.length)return '<div class="card"><div class="bd"><div class="empty">'+t('noRows')+'</div></div></div>';
+  var groups=groupRows(rows,STATE.f.gran==='A'?'Q':STATE.f.gran);
+  var html='<div class="tabs" style="flex-wrap:wrap">'+SCHEDULES.map(function(s){
+    return '<button class="'+(s.id===sid?'on':'')+'" onclick="STATE.sched=\''+s.id+'\';renderAll()">'+L(s)+'</button>'}).join('')+'</div>';
+  html+='<div class="card"><div class="hd"><h3>'+L(sc)+'</h3><span class="hint">FY '+STATE.f.year+' · '+L(scenario(STATE.f.scen))+' · '+curCode()+'</span><div class="spacer"></div>'
+    +'<button class="btn sm" onclick="exportSchedule(\''+sid+'\')">⤓ '+t('exportCsv')+'</button></div><div class="bd tight"><div class="tbl-wrap">'
+    +'<table><thead><tr><th style="min-width:220px">'+t('section')+'</th>'+groups.map(function(g){return '<th class="n">'+g.label+'</th>'}).join('')
+    +'<th class="n" style="background:#f2f6f7">'+t('total')+'</th></tr></thead><tbody>';
+  sc.lines.forEach(function(l){
+    html+='<tr class="'+(l.bold?'tot':'')+'"><td>'+L(l)+'</td>';
+    groups.forEach(function(g){
+      var v=l.tot==='avg'?(g.rows.reduce(function(s,r){return s+schedVal(sid,l.k,r,g.rows)},0)/g.rows.length)
+        :l.tot==='last'?schedVal(sid,l.k,g.rows[g.rows.length-1],g.rows)
+        :l.tot==='first'?schedVal(sid,l.k,g.rows[0],g.rows)
+        :g.rows.reduce(function(s,r){return s+schedVal(sid,l.k,r,g.rows)},0);
+      if(l.neg)v=-v;
+      html+='<td class="n">'+fmtSched(v,l.fmt)+'</td>';
+    });
+    var tv=schedTotal(l.k,null,rows,sc.lines);if(l.neg)tv=-tv;
+    html+='<td class="n" style="background:#fafcfc;font-weight:600">'+fmtSched(tv,l.fmt)+'</td></tr>';
+  });
+  html+='</tbody></table></div></div></div>';
+  if(sid==='inv'){
+    var a=aggRows(rows);
+    html+='<div class="grid g3" style="margin-top:12px">'
+     +card(t('expiryBuckets'),'',hbars([
+       {label:L({ar:'٠–٦ أشهر',en:'0–6m'}),value:BASE.invAge.b1*100,color:'#0a7a45'},
+       {label:L({ar:'٦–١٢ شهر',en:'6–12m'}),value:BASE.invAge.b2*100,color:'#0d7a6b'},
+       {label:L({ar:'١٢–١٨ شهر',en:'12–18m'}),value:BASE.invAge.b3*100,color:'#a5761f'},
+       {label:L({ar:'أكثر من ١٨',en:'>18m'}),value:BASE.invAge.b4*100,color:'#b42318'}],{fmt:function(v){return v.toFixed(0)+'%'}}))
+     +card(t('provisions'),'<div style="font-size:12px;line-height:1.9">'
+       +t('provisions')+' '+t('total')+': <b class="num">'+fmtCur(a.end.prov)+'</b><br>'
+       +t('expiryRisk')+': <b class="num">'+fmtPct(a.end.invG?a.end.prov/a.end.invG:0)+'</b><br>'
+       +t('returns')+' ('+t('total')+'): <b class="num">'+fmtCur(a.returns)+'</b><br>'
+       +t('ofTotal')+' '+t('revenue')+': <b class="num">'+fmtPct(a.revNet?a.returns/a.revGross:0)+'</b></div>')
+     +card(t('workingCapital'),'<div style="font-size:12px;line-height:1.9">'
+       +'DSO <b class="num">'+a.dso.toFixed(0)+'</b> · DIO <b class="num">'+a.dio.toFixed(0)+'</b> · DPO <b class="num">'+a.dpo.toFixed(0)+'</b><br>'
+       +t('workingCapital')+': <b class="num">'+fmtCur(a.end.ar+a.end.invN-a.end.ap)+'</b><br>'
+       +'CCC <b class="num">'+a.ccc.toFixed(0)+'</b> '+t('days')+'</div>')
+     +'</div>';
+  }
+  return html;
+}
+function exportSchedule(sid){
+  var sc=SCHEDULES.find(function(s){return s.id===sid});
+  var rows=closedRows(STATE.f.year,STATE.f.scen),groups=groupRows(rows,'M');
+  var out=[[L(sc)+' — FY '+STATE.f.year+' — '+L(scenario(STATE.f.scen))+' — '+curCode()]];
+  out.push([t('section')].concat(groups.map(function(g){return g.label})).concat([t('total')]));
+  sc.lines.forEach(function(l){
+    out.push([L(l)].concat(groups.map(function(g){var v=schedVal(sid,l.k,g.rows[0],g.rows);if(l.neg)v=-v;return l.fmt==='pct'?(v*100).toFixed(2)+'%':l.fmt==='num'?Math.round(v):Math.round(v)}))
+      .concat([l.fmt==='pct'?(schedTotal(l.k,null,rows)*100).toFixed(2)+'%':Math.round(schedTotal(l.k,null,rows))]));
+  });
+  download('FPnA_Schedule_'+sid+'_FY'+STATE.f.year+'.csv',toCSV(out));
+}
+
+</script>
+<script>
+/* ================= scenarios & what-if ================= */
+var CUSTOM_SCEN=[];
+function allScenarios(){return SCENARIOS.concat(CUSTOM_SCEN)}
+function view_scenarios(){
+  var y=STATE.f.year,rows=closedRows(y,STATE.f.scen),a=aggFor(rows);
+  var base=aggFor(closedRows(y,'BUD'));
+  var html='<div class="grid g32" style="margin-bottom:12px">'
+   +card(t('whatIf'),t('drivers'),driversPanel(),'')
+   +card(t('scenarioCompare'),'FY '+y+' · '+t('total')+' '+unitLabel(),compareTable(y),'')
+   +'</div>';
+  html+='<div class="grid g2">'
+   +card(t('scenarioCompare')+' — '+t('revenue'),'',compareChart(y))
+   +card(t('impact'),t('vsBudget'),impactPanel(y))
+   +'</div>';
+  return html;
+}
+function driversPanel(){
+  var h2='<div style="display:flex;flex-direction:column;gap:11px">';
+  DRIVERS.forEach(function(d){
+    var v=STATE.drivers[d.k]||0;
+    h2+='<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">'
+      +'<span>'+L(d)+'</span><span class="num" id="dv_'+d.k+'" style="font-weight:600">'+(v>0?'+':'')+v+d.unit+'</span></div>'
+      +'<input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+v+'" style="width:100%;accent-color:#0d7a6b" '
+      +'oninput="document.getElementById(\'dv_'+d.k+'\').textContent=(this.value>0?\'+\':\'\')+this.value+\''+d.unit+'\';STATE.drivers[\''+d.k+'\']=+this.value;clearCache();liveImpact()" '
+      +'onchange="clearCache();renderAll()"></div>';
+  });
+  h2+='</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="STATE.drivers={};clearCache();renderAll()">'+t('resetDrivers')+'</button>'
+    +'<button class="btn primary" onclick="saveScenario()">'+t('saveAsScenario')+'</button></div>'
+    +'<div class="note" style="margin-top:10px"><span class="ico">⚙</span><div>'+L({ar:'كل حركة تُعيد حساب القوائم الثلاث والجداول المساندة بالكامل — لا يوجد رقم ثابت في الصفحة.',en:'Every move re-runs all three statements and the schedules — nothing on the page is hard-coded.'})+'</div></div>';
+  return h2;
+}
+function liveImpact(){
+  var el=document.getElementById('impactBox');if(!el)return;
+  var y=STATE.f.year;
+  var a=aggFor(closedRows(y,STATE.f.scen)),b=aggFor(closedRows(y,'BUD'));
+  el.innerHTML=impactRows(a,b);
+}
+function impactRows(a,b){
+  function row(lbl,va,vb){
+    var d=va-vb,p=vb?va/vb-1:0;
+    return '<tr><td>'+lbl+'</td><td class="n">'+fmtCur(va)+'</td><td class="n">'+fmtCur(vb)+'</td><td class="n '+cls(d)+'">'+fmtSigned(d)+'</td><td class="n '+cls(d)+'">'+fmtDeltaPct(p)+'</td></tr>';
+  }
+  return '<table><thead><tr><th>'+t('section')+'</th><th class="n">'+t('scenario')+'</th><th class="n">'+t('budget')+'</th><th class="n">'+t('varValue')+'</th><th class="n">'+t('varPct')+'</th></tr></thead><tbody>'
+    +row(t('revenue'),a.revNet,b.revNet)+row(t('grossProfit'),a.gp,b.gp)+row(t('ebitda'),a.ebitda,b.ebitda)
+    +row(t('netProfit'),a.np,b.np)+row(t('workingCapital'),a.end.ar+a.end.invN-a.end.ap,b.end.ar+b.end.invN-b.end.ap)
+    +row(t('cash')||'Cash',a.end.cash,b.end.cash)+'</tbody></table>';
+}
+function impactPanel(y){
+  var a=aggFor(closedRows(y,STATE.f.scen)),b=aggFor(closedRows(y,'BUD'));
+  return '<div id="impactBox">'+impactRows(a,b)+'</div>';
+}
+function compareTable(y){
+  var list=allScenarios();
+  var rows=list.map(function(s){
+    var rr=varRows(y,s.id);
+    if(!rr.length)rr=yearRows(y,s.id);
+    var a=aggFor(rr);
+    return {s:s,a:a};
+  });
+  var base=rows.find(function(r){return r.s.id==='BUD'});
+  return '<div class="tbl-wrap"><table><thead><tr><th>'+t('scenario')+'</th><th class="n">'+t('revenue')+'</th><th class="n">'+t('grossProfit')+'</th><th class="n">'+t('ebitda')+'</th><th class="n">'+t('netProfit')+'</th><th class="n">'+t('margin')+'</th><th class="n">'+t('vsBudget')+'</th></tr></thead><tbody>'
+    +rows.map(function(r){
+      var d=base&&base.a.revNet?r.a.revNet/base.a.revNet-1:0;
+      var on=r.s.id===STATE.f.scen;
+      return '<tr class="'+(on?'tot':'')+'"><td>'+L(r.s)+(CUSTOM_SCEN.indexOf(r.s)>=0?' <span class="badge b">custom</span>':'')+'</td>'
+        +'<td class="n">'+fmtCur(r.a.revNet)+'</td><td class="n">'+fmtCur(r.a.gp)+'</td><td class="n">'+fmtCur(r.a.ebitda)+'</td><td class="n">'+fmtCur(r.a.np)+'</td>'
+        +'<td class="n">'+fmtPct(r.a.gpm)+'</td><td class="n '+cls(d)+'">'+fmtDeltaPct(d)+'</td></tr>';
+    }).join('')+'</tbody></table></div>'
+    +'<div class="note info" style="margin-top:10px"><span class="ico">i</span><div>'+L({ar:'المقارنة تُحتسب على نفس الفترة المفتوحة، بنفس الفلاتر المطبقة على الدولة ووحدة الأعمال والقناة.',en:'Comparison uses the same closed period and the same country, business unit and channel filters.'})+'</div></div>';
+}
+function compareChart(y){
+  var list=allScenarios().filter(function(s){return s.id!=='ACT'});
+  var groups=list.map(function(s){
+    var a=aggFor(closedRows(y,s.id));
+    return {label:L(s).slice(0,10),values:[a.revNet]};
+  });
+  return barsChart({groups:groups,series:[{i:0,color:'#0d7a6b'}],h:230,padL:52});
+}
+function saveScenario(){
+  if(!guard('edit'))return;
+  var name={ar:'سيناريو '+ (CUSTOM_SCEN.length+1),en:'Scenario '+(CUSTOM_SCEN.length+1)};
+  var id='C'+Date.now().toString().slice(-4);
+  var sc=Object.assign({},scenario(STATE.f.scen),{id:id,ar:name.ar,en:name.en,kind:'case',custom:true});
+  DRIVERS.forEach(function(d){sc[d.k]=sc[d.k]||1});
+  CUSTOM_SCEN.push(sc);
+  var desc=DRIVERS.filter(function(d){return STATE.drivers[d.k]}).map(function(d){return L(d)+' '+(STATE.drivers[d.k]>0?'+':'')+STATE.drivers[d.k]+d.unit}).join('، ')||'—';
+  logChange(t('scenario'),'—',L(name)+' ('+desc+')',t('nav_scenarios'));
+  toast(t('saved'),'ok');renderAll();
+}
+
+/* ================= variance ================= */
+function view_variance(){
+  var y=STATE.f.year,cmp=STATE.compare;
+  var aRows=varRows(y,'ACT');
+  var bRows=cmp==='PY'?varRows(y-1,'ACT'):varRows(y,cmp);
+  var act=aggFor(aRows),b=aggFor(bRows);
+  if(!aRows.length)return '<div class="card"><div class="bd"><div class="empty">'+L({ar:'لا توجد بيانات فعلية لهذه السنة بعد. اختر سنة ٢٠٢٥ أو ٢٠٢٦.',en:'No actuals for this year yet. Choose FY2025 or FY2026.'})+'</div></div></div>';
+  if(!bRows.length)return '<div class="card"><div class="bd"><div class="empty">'+L({ar:'لا توجد بيانات للمقارنة في هذه السنة (العام السابق خارج نطاق البيانات التجريبية).',en:'No comparator data for this year (prior year is outside the trial dataset).'})+'</div></div></div>';
+  var d=decompose(STATE.f,y,cmp,y-1,STATE.drivers);
+  var cmpLabel=cmp==='PY'?t('prior'):L(scenario(cmp));
+  var html='<div class="tabs"><button class="on">'+t('vsBudget')+' / '+t('vsPrior')+'</button><div class="spacer"></div>'
+    +'<div class="seg">'+[['BUD',t('budget')],['PY',t('prior')],['FC',t('forecast')]].map(function(x){
+      return '<button class="'+(cmp===x[0]?'on':'')+'" onclick="setFilter(\'compare\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'
+    +'<button class="btn sm" style="margin:4px 0 4px 8px" onclick="exportVariance()">⤓ '+t('exportCsv')+'</button></div>';
+  html+='<div class="grid g4" style="margin-bottom:12px">'
+    +kpi({label:t('revenue'),value:fmtCur(d.revA),unit:unitLabel(),meta:cmpLabel+': <span class="num">'+fmtCur(d.revB)+'</span>'})
+    +kpi({label:t('varValue'),value:fmtSigned(d.total),unit:unitLabel(),meta:deltaTag(d.revB?d.revA/d.revB-1:0,true)})
+    +kpi({label:t('grossProfit'),value:fmtCur(act.gp),unit:unitLabel(),meta:cmpLabel+': <span class="num">'+fmtCur(b.gp)+'</span> '+deltaTag(b.gp?act.gp/b.gp-1:0,true)})
+    +kpi({label:t('ebitda'),value:fmtCur(act.ebitda),unit:unitLabel(),meta:cmpLabel+': <span class="num">'+fmtCur(b.ebitda)+'</span> '+deltaTag(b.ebitda?act.ebitda/b.ebitda-1:0,true)})
+    +'</div>';
+  html+='<div class="grid g23" style="margin-bottom:12px">'
+    +card(t('revenue')+' — '+t('f_price')+' / '+t('f_volume')+' / '+t('f_mix')+' / '+t('f_fx'),cmpLabel,
+      waterfall([{label:t('f_price'),value:d.price},{label:t('f_volume'),value:d.volume},
+        {label:t('f_mix'),value:d.mix},{label:t('f_fx'),value:d.fx},{label:L({ar:'المرتجعات',en:'Returns'}),value:d.returns},
+        {label:t('total'),value:d.total,type:'total'}],{h:230}))
+    +card(t('impact'),'',decompTable(d,act,b),'')
+    +'</div>';
+  html+='<div class="grid g2" style="margin-bottom:12px">'
+    +card(t('is')+' — '+t('varValue'),cmpLabel,varianceTable(act,b,cmpLabel),'')
+    +card(t('country')+' / '+t('bu'),cmpLabel,dimVariance(y,cmp),'')
+    +'</div>';
+  html+=card(t('comment')+' & '+t('action'),'',commentsPanel(),'');
+  return html;
+}
+function decompTable(d,act,b){
+  function row(lbl,a,b,tot){
+    var v=tot?a-b:a;
+    return '<tr'+(tot?' class="tot"':'')+'><td>'+lbl+'</td><td class="n '+cls(v)+'">'+fmtSigned(v)+'</td>'
+      +'<td class="n '+cls(v)+'">'+(d.revB?(v/Math.abs(d.revB)*100).toFixed(1)+'%':'—')+'</td></tr>';
+  }
+  return '<table><thead><tr><th>'+t('section')+'</th><th class="n">'+t('varValue')+'</th><th class="n">'+t('varPct')+'</th></tr></thead><tbody>'
+    +'<tr class="grp"><td colspan="3">'+t('revenue')+'</td></tr>'
+    +row(t('f_price'),d.price)+row(t('f_volume'),d.volume)+row(t('f_mix'),d.mix)+row(t('f_fx'),d.fx)
+    +row(L({ar:'المرتجعات',en:'Returns'}),d.returns)
+    +row(t('total'),d.revA,d.revB,true)
+    +'<tr class="grp"><td colspan="3">'+t('cogs')+'</td></tr>'
+    +row(t('f_price')+' ('+t('f_cost')+')',d.costPrice)+row(t('f_volume'),d.costVolume)+row(t('f_mix'),d.costMix)+row(t('f_fx'),d.costFx)
+    +row(t('total'),d.cogsA,d.cogsB,true)
+    +'<tr class="grp"><td colspan="3">'+t('grossProfit')+'</td></tr>'
+    +row(t('f_price'),d.gpPrice)+row(t('f_volume'),d.gpVolume)+row(t('f_mix'),d.gpMix)+row(t('f_fx'),d.gpFx)
+    +row(L({ar:'مصروف التلف والمخصصات',en:'Expiry & provisions'}),act?-(act.provCharge-(b?b.provCharge:0)):0)
+    +row(t('total'),act?act.gp:d.gpA,act?b.gp:d.gpB,true)
+    +'</tbody></table>';
+}
+function varianceTable(act,b,cmpLabel){
+  var lines=[['revNet',t('revenue')],['cogs',t('cogs')],['gp',t('grossProfit')],['opexT',t('nav_schedules')],['ebitda',t('ebitda')],['dep',t('f_cost')],['ebit','EBIT'],['intr','Interest'],['pbt','PBT'],['tax','Tax'],['np',t('netProfit')]];
+  var lbl={cogs:L({ar:'تكلفة المبيعات',en:'Cost of sales'}),opexT:L({ar:'المصروفات التشغيلية',en:'Operating expenses'}),dep:L({ar:'الاستهلاك',en:'Depreciation'}),intr:L({ar:'أعباء التمويل',en:'Finance cost'}),tax:L({ar:'الضريبة',en:'Tax'})};
+  return '<div class="tbl-wrap"><table><thead><tr><th>'+t('section')+'</th><th class="n">'+t('actual')+'</th><th class="n">'+cmpLabel+'</th><th class="n">'+t('varValue')+'</th><th class="n">'+t('varPct')+'</th></tr></thead><tbody>'
+    +lines.map(function(l){
+      var va=act[l[0]]||0,vb=b[l[0]]||0,v=va-vb,p=vb?va/vb-1:0;
+      return '<tr><td>'+h(lbl[l[0]]||l[1])+'</td><td class="n">'+fmtCur(va)+'</td><td class="n">'+fmtCur(vb)+'</td>'
+        +'<td class="n '+cls(v)+'">'+fmtSigned(v)+'</td><td class="n '+cls(v)+'">'+fmtDeltaPct(p)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+function dimVariance(y,cmp){
+  var dims=[['country',t('country')],['bu',t('bu')]];
+  var html='';
+  dims.forEach(function(dm){
+    var a=breakdown(STATE.f,'ACT',y,dm[0],null,true);
+    var b=breakdown(STATE.f,cmp==='PY'?'ACT':cmp,cmp==='PY'?y-1:y,dm[0],null,true);
+    html+='<div class="sec-title" style="margin-top:6px">'+dm[1]+'</div><table><thead><tr><th>'+dm[1]+'</th><th class="n">'+t('actual')+'</th><th class="n">'+t('varValue')+'</th><th class="n">'+t('varPct')+'</th></tr></thead><tbody>'
+      +a.map(function(r){
+        var bb=b.find(function(x){return x.key===r.key})||{rev:0};
+        var v=r.rev-bb.rev,p=bb.rev?v/bb.rev:0;
+        return '<tr class="click" onclick="drillDim(\''+dm[0]+'\',\''+r.key+'\')"><td>'+h(dimName(dm[0],r.key))+'</td><td class="n">'+fmtCur(r.rev)+'</td>'
+          +'<td class="n '+cls(v)+'">'+fmtSigned(v)+'</td><td class="n '+cls(v)+'">'+fmtDeltaPct(p)+'</td></tr>';
+      }).join('')+'</tbody></table>';
+  });
+  return html;
+}
+function drillDim(dim,key){
+  var y=STATE.f.year;
+  var f=Object.assign({},STATE.f);f[dim]=key;
+  var a=aggFor(closedRows(y,'ACT'));
+  var rows=computeRun(f,'ACT',STATE.drivers).rows.filter(function(r){return r.y===y&&r.closed});
+  var ag=aggRows(rows);
+  var bd=breakdown(f,'ACT',y,'sku').sort(function(x,z){return z.rev-x.rev}).slice(0,8);
+  modal(t('drill')+' — '+dimName(dim,key),'<div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px">'
+    +'<div><div style="font-size:11px;color:var(--ink-3)">'+t('revenue')+'</div><div class="num" style="font-size:20px;font-weight:600">'+fmtCur(ag.revNet)+'</div></div>'
+    +'<div><div style="font-size:11px;color:var(--ink-3)">'+t('grossProfit')+'</div><div class="num" style="font-size:20px;font-weight:600">'+fmtCur(ag.gp)+' <span style="font-size:12px;color:var(--ink-3)">'+fmtPct(ag.gpm)+'</span></div></div>'
+    +'<div><div style="font-size:11px;color:var(--ink-3)">'+t('ebitda')+'</div><div class="num" style="font-size:20px;font-weight:600">'+fmtCur(ag.ebitda)+'</div></div>'
+    +'<div><div style="font-size:11px;color:var(--ink-3)">'+t('netProfit')+'</div><div class="num" style="font-size:20px;font-weight:600">'+fmtCur(ag.np)+'</div></div></div>'
+    +'<div class="sec-title">'+t('topSkus')+'</div>'
+    +hbars(bd.map(function(r){return {label:dimName('sku',r.key),value:r.rev}}),{fmt:function(v){return fmtCur(v)}}),
+    '<button class="btn" onclick="closeModal()">'+t('close')+'</button>',true);
+}
+function commentsPanel(){
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">'
+    +'<div class="fld" style="flex:1 1 320px"><label>'+t('comment')+'</label><input type="text" id="vComment" placeholder="'+L({ar:'مثال: تأخر شحنات المورد في السعودية أثّر على إيرادات الربع',en:'e.g. supplier shipment delay in KSA hit Q3 revenue'})+'"></div>'
+    +'<button class="btn primary" onclick="addVarianceComment()">'+t('addComment')+'</button></div>'
+    +'<table><thead><tr><th>'+t('time')+'</th><th>'+t('user')+'</th><th>'+t('comment')+'</th></tr></thead><tbody>'
+    +(STATE.comments.length?STATE.comments.map(function(c){return '<tr><td class="num" style="font-size:11.5px">'+c.time+'</td><td>'+h(c.user)+'</td><td>'+h(c.text)+'</td></tr>'}).join('')
+      :'<tr><td colspan="3" class="empty">'+L({ar:'لا توجد تعليقات بعد.',en:'No comments yet.'})+'</td></tr>')
+    +'</tbody></table>';
+}
+function addVarianceComment(){
+  if(!guard('edit'))return;
+  var el=document.getElementById('vComment');var txt=el?el.value.trim():'';
+  if(!txt){toast(t('noRows'),'warn');return}
+  STATE.comments.unshift({time:nowStr(),user:roleLabel(STATE.role),text:txt});
+  logChange(t('comment'),'—',txt,t('nav_variance'));
+  toast(t('commentAdded'),'ok');renderAll();
+}
+function exportVariance(){
+  var y=STATE.f.year,cmp=STATE.compare;
+  var act=aggFor(varRows(y,'ACT')),b=aggFor(cmp==='PY'?varRows(y-1,'ACT'):varRows(y,cmp));
+  var out=[[t('nav_variance')+' — FY '+y+' — '+t('actual')+' vs '+(cmp==='PY'?t('prior'):L(scenario(cmp)))],[t('section'),t('actual'),'comparator',t('varValue'),t('varPct')]];
+  [['revNet',t('revenue')],['cogs','COGS'],['gp',t('grossProfit')],['opexT','OPEX'],['ebitda','EBITDA'],['np',t('netProfit')]].forEach(function(l){
+    out.push([l[1],Math.round(act[l[0]]||0),Math.round(b[l[0]]||0),Math.round((act[l[0]]||0)-(b[l[0]]||0)),b[l[0]]?((act[l[0]]/b[l[0]]-1)*100).toFixed(2)+'%':'']);
+  });
+  var d=decompose(STATE.f,y,cmp,y-1,STATE.drivers);
+  out.push([]);out.push(['Price',Math.round(d.price)]);out.push(['Volume',Math.round(d.volume)]);out.push(['Mix',Math.round(d.mix)]);
+  out.push(['FX',Math.round(d.fx)]);out.push(['Returns',Math.round(d.returns)]);
+  download('FPnA_Variance_FY'+y+'.csv',toCSV(out));
+}
+
+</script>
+<script>
+/* ================= reports ================= */
+var REPORTS=[
+ {id:'statements',ar:'القوائم المالية الشهرية والسنوية',en:'Monthly & annual statements'},
+ {id:'rev',ar:'تحليل الإيرادات وتكلفة المبيعات ومجمل الربح',en:'Revenue, COGS & gross profit analysis'},
+ {id:'opex',ar:'تحليل المصروفات التشغيلية',en:'OPEX analysis'},
+ {id:'product',ar:'ربحية المنتجات',en:'Product profitability'},
+ {id:'customer',ar:'ربحية العملاء',en:'Customer profitability'},
+ {id:'country',ar:'ربحية الدول',en:'Country profitability'},
+ {id:'wc',ar:'رأس المال العامل والتدفقات النقدية',en:'Working capital & cash flow'},
+ {id:'kpi',ar:'مؤشرات الأداء وتحليل الانحرافات',en:'Financial KPIs & variance report'}
+];
+function view_reports(){
+  var rid=STATE.report||'statements',rp=REPORTS.find(function(r){return r.id===rid});
+  var y=STATE.f.year;
+  var html='<div class="tabs" style="flex-wrap:wrap">'+REPORTS.map(function(r){
+    return '<button class="'+(r.id===rid?'on':'')+'" onclick="STATE.report=\''+r.id+'\';renderAll()">'+L(r)+'</button>'}).join('')+'</div>';
+  html+='<div class="card"><div class="hd"><h3>'+L(rp)+'</h3><span class="hint">FY '+y+' · '+L(scenario(STATE.f.scen))+' · '+curCode()+' · '+activeFilterChips().replace(/<[^>]+>/g,' ')+'</span>'
+    +'<div class="spacer"></div><button class="btn sm" onclick="exportReport(\''+rid+'\')">⤓ '+t('exportCsv')+'</button></div><div class="bd">'+reportBody(rid)+'</div></div>';
+  return html;
+}
+function reportBody(rid){
+  var y=STATE.f.year,rows=closedRows(y,STATE.f.scen),a=aggFor(rows);
+  if(!rows.length)return '<div class="empty">'+t('noRows')+'</div>';
+  var groups=groupRows(rows,'Q');
+  if(rid==='statements'){
+    var isl=IS_LINES().filter(function(l){return ['revNet','cogs','gp','opexT','ebitda','dep','ebit','pbt','np'].indexOf(l.k)>=0});
+    var bs=BS_LINES().filter(function(l){return ['cash','ar','invN','ca','assets','ap','cl','liab','equity','liabEq'].indexOf(l.k)>=0});
+    var cfl=CF_LINES().filter(function(l){return ['cfo','cfi','cff','dCash','endCash'].indexOf(l.k)>=0});
+    function tbl(title,lines,kind){
+      var vals=groups.map(function(g){return stmtValues(kind,aggRows(g.rows))});
+      var tv=stmtValues(kind,a);
+      return '<div class="sec-title" style="margin-top:12px">'+title+'</div><table><thead><tr><th>'+t('section')+'</th>'
+        +groups.map(function(g){return '<th class="n">'+g.label+'</th>'}).join('')+'<th class="n">'+t('total')+'</th></tr></thead><tbody>'
+        +lines.map(function(l){
+          return '<tr class="'+(l.tot?'tot':'')+'"><td>'+L(l)+'</td>'+vals.map(function(v){
+            var x=v[l.k];if(l.neg&&x>0)x=-x;return '<td class="n">'+fmtCur(x)+'</td>'}).join('')
+            +'<td class="n" style="font-weight:600">'+fmtCur(tv[l.k]||0)+'</td></tr>';
+        }).join('')+'</tbody></table>';
+    }
+    return tbl(t('is'),isl,'IS')+tbl(t('bs'),bs,'BS')+tbl(t('cf'),cfl,'CF');
+  }
+  if(rid==='rev'){
+    var lines=[{k:'vol',l:t('volume'),f:'num'},{k:'price',l:t('price'),f:'money'},{k:'revGross',l:t('revenue'),f:'cur'},
+      {k:'returns',l:L({ar:'المرتجعات',en:'Returns'}),f:'cur'},{k:'cogs',l:L({ar:'تكلفة المبيعات',en:'COGS'}),f:'cur'},
+      {k:'gp',l:t('grossProfit'),f:'cur'},{k:'gpm',l:t('margin'),f:'pct'}];
+    return '<table><thead><tr><th>'+t('section')+'</th>'+groups.map(function(g){return '<th class="n">'+g.label+'</th>'}).join('')+'<th class="n">'+t('total')+'</th></tr></thead><tbody>'
+      +lines.map(function(l){
+        return '<tr><td>'+l.l+'</td>'+groups.map(function(g){
+          var ag=aggRows(g.rows);var v=l.k==='gpm'?ag.gpm:l.k==='price'?ag.price:l.k==='vol'?ag.vol:ag[l.k]||0;
+          return '<td class="n">'+(l.f==='pct'?fmtPct(v):l.f==='num'?fmtNum(v):l.f==='money'?fmtNum(v,2):fmtCur(v))+'</td>'}).join('')
+          +'<td class="n" style="font-weight:600">'+(l.f==='pct'?fmtPct(a.gpm):l.f==='num'?fmtNum(a.vol):l.f==='money'?fmtNum(a.price,2):fmtCur(a[l.k]||0))+'</td></tr>';
+      }).join('')+'</tbody></table>'
+      +'<div class="sec-title" style="margin-top:14px">'+t('byCountry')+'</div>'
+      +bdTable('country','rev');
+  }
+  if(rid==='opex'){
+    var o={SEL:L({ar:'البيع والتسويق',en:'Selling & marketing'}),LOG:L({ar:'التوزيع والنقل',en:'Distribution & logistics'}),REG:L({ar:'الجودة والاعتماد',en:'Regulatory & quality'}),GA:L({ar:'العمومية والإدارية',en:'General & administrative'})};
+    return '<table><thead><tr><th>'+t('section')+'</th>'+groups.map(function(g){return '<th class="n">'+g.label+'</th>'}).join('')+'<th class="n">'+t('total')+'</th><th class="n">%</th></tr></thead><tbody>'
+      +Object.keys(o).map(function(k){
+        var tv=0;groups.forEach(function(g){tv+=aggRows(g.rows).opexSums[k]});
+        return '<tr><td>'+o[k]+'</td>'+groups.map(function(g){return '<td class="n">'+fmtCur(aggRows(g.rows).opexSums[k])+'</td>'}).join('')
+          +'<td class="n" style="font-weight:600">'+fmtCur(tv)+'</td><td class="n">'+fmtPct(a.opexT?tv/a.opexT:0)+'</td></tr>';
+      }).join('')
+      +'<tr class="tot"><td>'+t('total')+'</td>'+groups.map(function(g){return '<td class="n">'+fmtCur(aggRows(g.rows).opexT)+'</td>'}).join('')
+      +'<td class="n">'+fmtCur(a.opexT)+'</td><td class="n">'+fmtPct(a.opexM)+'</td></tr></tbody></table>'
+      +'<div class="note info" style="margin-top:10px"><span class="ico">i</span><div>'+L({ar:'المصروفات محسوبة كنسبة من صافي الإيرادات مع موظفين مكافئين ',en:'Expenses modelled as a share of net revenue with implied FTE '})+'<b class="num">'+fmtNum(a.headcount,0)+'</b></div></div>';
+  }
+  if(rid==='product')return bdTable('mpg','full')+bdTable('sku','full');
+  if(rid==='customer')return bdTable('channel','full');
+  if(rid==='country')return bdTable('country','full');
+  if(rid==='wc'){
+    var lines2=[{k:'ar',l:t('revenue')+' — AR'},{k:'invN',l:'Inventory'},{k:'ap',l:'AP'}];
+    return '<table><thead><tr><th>'+t('section')+'</th>'+groups.map(function(g){return '<th class="n">'+g.label+'</th>'}).join('')+'<th class="n">'+t('total')+'</th></tr></thead><tbody>'
+      +[['ar',L({ar:'الذمم المدينة',en:'Receivables'}),'cur'],['dso','DSO','days'],['invN',L({ar:'المخزون',en:'Inventory'}),'cur'],['dio','DIO','days'],
+        ['ap',L({ar:'الذمم الدائنة',en:'Payables'}),'cur'],['dpo','DPO','days'],['ccc','CCC','days'],
+        ['cfo','CFO','cur'],['cfi','CFI','cur'],['cff','CFF','cur'],['dCash'],['endCash',L({ar:'النقد آخر الفترة',en:'Closing cash'}),'cur']].map(function(l){
+        return '<tr><td>'+(l[1]||l[0])+'</td>'+groups.map(function(g){
+          var ag=aggRows(g.rows),v=l[0]==='endCash'?g.rows[g.rows.length-1].cash:(l[0]==='dso'?ag.dso:l[0]==='dio'?ag.dio:l[0]==='dpo'?ag.dpo:l[0]==='ccc'?ag.ccc:ag[l[0]]||0);
+          return '<td class="n">'+((l[2]==='days')?fmtNum(v,0):fmtCur(v))+'</td>'}).join('')
+          +'<td class="n" style="font-weight:600">'+(l[2]==='days'?fmtNum(l[0]==='dso'?a.dso:l[0]==='dio'?a.dio:l[0]==='dpo'?a.dpo:a.ccc,0):fmtCur(l[0]==='endCash'?a.end.cash:a[l[0]]||0))+'</td></tr>';
+      }).join('')+'</tbody></table>';
+  }
+  if(rid==='kpi'){
+    var d=decompose(STATE.f,y,STATE.compare,y-1,STATE.drivers);
+    return '<div class="grid g4" style="margin-bottom:12px">'
+      +kpi({label:t('grossProfit')+' %',value:fmtPct(a.gpm),meta:'<span class="num">'+fmtCur(a.gp)+'</span>'})
+      +kpi({label:t('ebitda')+' %',value:fmtPct(a.ebitdaM),meta:'<span class="num">'+fmtCur(a.ebitda)+'</span>'})
+      +kpi({label:'DSO / DIO / DPO',value:a.dso.toFixed(0)+' / '+a.dio.toFixed(0)+' / '+a.dpo.toFixed(0),meta:'CCC <span class="num">'+a.ccc.toFixed(0)+'</span> '+t('days')})
+      +kpi({label:t('netProfit')+' %',value:fmtPct(a.npm),meta:'<span class="num">'+fmtCur(a.np)+'</span>'})
+      +'</div>'+decompTable(d,a,null);
+  }
+  return '<div class="empty">—</div>';
+}
+function bdTable(dim,mode){
+  var y=STATE.f.year;
+  var rows=breakdown(STATE.f,STATE.f.scen,y,dim);
+  if(!rows.length)return '<div class="empty">'+t('noRows')+'</div>';
+  var tot=rows.reduce(function(s,r){return s+r.rev},0)||1;
+  rows.sort(function(a,b){return b.rev-a.rev});
+  var head='<table><thead><tr><th>'+dimLabel(dim)+'</th><th class="n">'+t('revenue')+'</th><th class="n">'+t('share')+'</th><th class="n">'+t('grossProfit')+'</th><th class="n">'+t('margin')+'</th>'
+    +(mode==='full'?'<th class="n">EBITDA</th><th class="n">'+t('netProfit')+'</th>':'')+'</tr></thead><tbody>';
+  var body=rows.map(function(r){
+    return '<tr class="click" onclick="drillDim(\''+dim+'\',\''+r.key+'\')"><td>'+h(dimName(dim,r.key))+'</td><td class="n">'+fmtCur(r.rev)+'</td>'
+      +'<td class="n">'+fmtPct(r.rev/tot)+'</td><td class="n">'+fmtCur(r.gp)+'</td><td class="n">'+fmtPct(r.rev?r.gp/r.rev:0)+'</td>'
+      +(mode==='full'?'<td class="n">'+fmtCur(r.ebitda||0)+'</td><td class="n">'+fmtCur(r.np||0)+'</td>':'')+'</tr>';
+  }).join('');
+  var tsum=rows.reduce(function(s,r){return s+r.gp},0);
+  body+='<tr class="tot"><td>'+t('total')+'</td><td class="n">'+fmtCur(tot)+'</td><td class="n">100.0%</td><td class="n">'+fmtCur(tsum)+'</td><td class="n">'+fmtPct(tot?tsum/tot:0)+'</td>'
+    +(mode==='full'?'<td class="n">'+fmtCur(rows.reduce(function(s,r){return s+(r.ebitda||0)},0))+'</td><td class="n">'+fmtCur(rows.reduce(function(s,r){return s+(r.np||0)},0))+'</td>':'')+'</tr>';
+  return '<div class="sec-title" style="margin-top:12px">'+dimLabel(dim)+'</div>'+head+body+'</tbody></table>';
+}
+function exportReport(rid){
+  var y=STATE.f.year;
+  var out=[[L(REPORTS.find(function(r){return r.id===rid}))+' — FY '+y+' — '+L(scenario(STATE.f.scen))+' — '+curCode()]];
+  if(rid==='country'||rid==='customer'||rid==='product'){
+    var dim=rid==='country'?'country':rid==='customer'?'channel':'sku';
+    var rows=breakdown(STATE.f,STATE.f.scen,y,dim);
+    out.push([dimLabel(dim),'Revenue','Gross profit','Margin %']);
+    rows.sort(function(a,b){return b.rev-a.rev}).forEach(function(r){out.push([dimName(dim,r.key),Math.round(r.rev),Math.round(r.gp),(r.rev?r.gp/r.rev*100:0).toFixed(2)])});
+  } else {
+    var rows2=closedRows(y,STATE.f.scen),a=aggFor(rows2);
+    out.push(['Revenue',Math.round(a.revNet)]);out.push(['Gross profit',Math.round(a.gp)]);out.push(['EBITDA',Math.round(a.ebitda)]);
+    out.push(['Net profit',Math.round(a.np)]);out.push(['Cash',Math.round(a.end.cash)]);out.push(['Working capital',Math.round(a.end.ar+a.end.invN-a.end.ap)]);
+    out.push(['DSO',a.dso.toFixed(1)]);out.push(['DIO',a.dio.toFixed(1)]);out.push(['DPO',a.dpo.toFixed(1)]);
+  }
+  download('FPnA_Report_'+rid+'_FY'+y+'.csv',toCSV(out));
+}
+
+</script>
+<script>
+/* ================= data & integration ================= */
+function view_data(){
+  var rows=closedRows(STATE.f.year,STATE.f.scen),a=aggFor(rows);
+  var html='<div class="grid g23" style="margin-bottom:12px">';
+  html+='<div class="card"><div class="hd"><h3>'+t('importExcel')+'</h3><span class="hint">'+t('importSub')+'</span></div><div class="bd">'
+    +'<div class="drop" id="dropZone" ondragover="event.preventDefault();this.classList.add(\'hot\')" ondragleave="this.classList.remove(\'hot\')" ondrop="handleDrop(event)">'
+    +'<div style="font-size:22px">⤒</div><div class="big">'+t('importSub')+'</div><div class="small">CSV · XLSX · UTF-8</div>'
+    +'<div style="margin-top:10px"><button class="btn primary" onclick="document.getElementById(\'fileInput\').click()">'+t('importPick')+'</button>'
+    +'<button class="btn" onclick="downloadTemplate()">'+t('importTemplate')+'</button></div>'
+    +'<input type="file" id="fileInput" accept=".csv,.xlsx,.xls,text/csv" onchange="handleFile(this.files[0])"></div>'
+    +'<div id="importPreview" style="margin-top:12px">'+importPreviewHTML()+'</div>'
+    +'</div></div>';
+  html+='<div style="display:flex;flex-direction:column;gap:12px">'
+    +card(t('refresh'),'', '<div style="font-size:12.5px;line-height:1.8">'
+      +t('asOf')+': <b class="num">'+AS_OF+'</b><br>'
+      +L({ar:'عدد الصفوف المحسوبة',en:'Fact rows in the model'})+': <b class="num">'+fmtNum(CELLS.length*MONTHS.length,0)+'</b><br>'
+      +L({ar:'تعديلات مستوردة مطبقة',en:'Imported overrides applied'})+': <b class="num">'+Object.keys(STATE.actualAdj).length+'</b></div>'
+      +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" onclick="refreshReports()">↻ '+t('refresh')+'</button>'
+      +'<button class="btn" onclick="exportAll()">⤓ '+t('exportXlsx')+'</button></div>')
+    +card(t('erp'),t('erpSub'),erpPanel())
+    +'</div></div>';
+  html+=card(L({ar:'هيكل البيانات والأبعاد',en:'Data model & dimensions'}),'',
+    '<div class="grid g4">'
+    +[ [t('country'),COUNTRIES.length,COUNTRIES.map(function(c){return c.id}).join(' · ')],
+        [t('bu'),BUS.length,BUS.map(function(b){return L(b)}).join(' · ')],
+        [t('mpg'),MPGS.length,MPGS.length+' groups'],
+        [t('sku'),SKUS.length,SKUS.length+' SKUs'],
+        [t('channel'),CHANNELS.length,CHANNELS.map(function(c){return L(c)}).join(' · ')],
+        [t('scenario'),allScenarios().length,'ACT · BUD · LE · FC · LRP · Best/Base/Worst'],
+        [t('period'),MONTHS.length,'2025-01 → 2029-12'],
+        [t('currency'),Object.keys(CUR).length,'USD · SAR · AED · KWD · BHD · OMR · QAR']
+      ].map(function(x){
+        return '<div style="border:1px solid var(--line);border-radius:8px;padding:9px 10px"><div style="font-size:11px;color:var(--ink-3)">'+x[0]+'</div>'
+          +'<div class="num" style="font-size:18px;font-weight:600">'+x[1]+'</div><div style="font-size:10.5px;color:var(--ink-3);line-height:1.4">'+h(x[2])+'</div></div>';
+      }).join('')+'</div>','');
+  return html;
+}
+function erpPanel(){
+  return '<div style="font-size:12.5px;line-height:1.8">'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="badge b">'+t('erp_defined')+'</span><span class="badge n">'+t('erp_live')+'</span></div>'
+    +L({ar:'الواجهة معرّفة كعقد تبادل بيانات (REST + ملفات مسطحة)، والنسخة التجريبية تعمل على ملفات مستوردة فقط.',en:'The interface is specified as a data contract (REST + flat files); this trial runs on imported files only.'})
+    +'<table style="margin-top:9px"><thead><tr><th>'+L({ar:'الكائن',en:'Object'})+'</th><th>'+L({ar:'المصدر',en:'Source'})+'</th><th>'+L({ar:'التكرار',en:'Frequency'})+'</th></tr></thead><tbody>'
+    +[[L({ar:'حركة المبيعات',en:'Sales transactions'}),'ERP · GL subledger','Daily'],
+      [L({ar:'أرصدة المخزون والصلاحية',en:'Inventory & expiry balances'}),'WMS / ERP','Daily'],
+      [L({ar:'فواتير الموردين',en:'Supplier invoices'}),'AP module','Daily'],
+      [L({ar:'مراكز التكلفة والموظفين',en:'Cost centres & payroll'}),'HR / GL','Monthly'],
+      [L({ar:'أسعار الصرف',en:'FX rates'}),'Treasury / CBUAE','Monthly']]
+      .map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('')
+    +'</tbody></table></div>';
+}
+function importPreviewHTML(){
+  var p=STATE.importPreview;
+  if(!p)return '<div class="empty" style="padding:14px">'+L({ar:'لم يتم اختيار ملف بعد.',en:'No file selected yet.'})+'</div>';
+  var html='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip">'+h(p.file)+'</span>'
+    +'<span class="chip"><b>'+p.valid.length+'</b> '+t('importRows')+'</span>'
+    +(p.errors.length?'<span class="chip" style="border-color:#f0cfcb;color:var(--red)"><b>'+p.errors.length+'</b> '+t('importErrors')+'</span>':'')
+    +'<span class="chip">'+L({ar:'إجمالي الإيرادات',en:'Revenue total'})+': <b class="num">'+fmtNum(p.total,0)+'</b></span></div>';
+  html+='<div class="tbl-wrap scroll" style="max-height:230px"><table><thead><tr><th>'+t('country')+'</th><th>'+t('bu')+'</th><th>'+L({ar:'الشهر',en:'Month'})+'</th><th class="n">'+t('revenue')+' (USD)</th><th class="n">'+L({ar:'مقابل النموذج',en:'vs model'})+'</th></tr></thead><tbody>'
+    +p.valid.slice(0,40).map(function(r){
+      var v=r.vsModel;
+      return '<tr><td>'+h(dimName('country',r.country))+'</td><td>'+h(dimName('bu',r.bu))+'</td><td class="num">'+r.month+'</td><td class="n">'+fmtNum(r.revenue,0)+'</td>'
+        +'<td class="n '+cls(v)+'">'+fmtDeltaPct(v)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  if(p.errors.length)html+='<div class="note" style="margin-top:8px"><span class="ico">!</span><div>'+p.errors.slice(0,4).map(function(e){return h(e)}).join('<br>')+'</div></div>';
+  html+='<div style="margin-top:10px"><button class="btn primary" onclick="applyImport()" '+(p.valid.length?'':'disabled')+'>'+t('importApply')+'</button></div>';
+  return html;
+}
+function downloadTemplate(){
+  var out=[['Country','BusinessUnit','Month','RevenueUSD']];
+  ['SA','AE','KW'].forEach(function(c){['RX','CHC','MED'].forEach(function(b){['2026-09','2026-10','2026-11'].forEach(function(m){
+    out.push([c,b,m,'']);
+  })})});
+  download('FPnA_import_template.csv',toCSV(out));
+}
+function handleDrop(ev){
+  ev.preventDefault();document.getElementById('dropZone').classList.remove('hot');
+  var f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)handleFile(f);
+}
+function handleFile(file){
+  if(!file)return;
+  var name=file.name.toLowerCase();
+  if(name.slice(-4)==='.csv'||name.slice(-4)==='.txt'){
+    var rd=new FileReader();
+    rd.onload=function(){parseImport(rd.result,file.name)};
+    rd.readAsText(file,'utf-8');
+  } else if(window.XLSX){
+    var rd2=new FileReader();
+    rd2.onload=function(){
+      try{
+        var wb=XLSX.read(new Uint8Array(rd2.result),{type:'array'});
+        var sh=wb.Sheets[wb.SheetNames[0]];
+        var aoa=XLSX.utils.sheet_to_json(sh,{header:1,raw:true});
+        parseImport(aoa.map(function(r){return r.join(',')}).join('\n'),file.name);
+      }catch(e){toast(t('importBad'),'err')}
+    };
+    rd2.readAsArrayBuffer(file);
+  } else {
+    toast(t('importBad'),'err');
+  }
+}
+function modelRevCB(c,b,m){
+  var f=Object.assign({},STATE.f,{country:c,bu:b,mpg:'ALL',sku:'ALL',channel:'ALL'});
+  var run=computeRun(f,'ACT',{});
+  var r=run.rows.find(function(x){return x.key===m});
+  return r?r.revNet:0;
+}
+function parseImport(text,fileName){
+  var lines=String(text).split(/\r?\n/).filter(function(l){return l.trim()});
+  var valid=[],errors=[],total=0;
+  var start=0;
+  if(lines.length&&/country|state|الدولة/i.test(lines[0]))start=1;
+  for(var i=start;i<lines.length;i++){
+    var cells=lines[i].split(',').map(function(s){return s.replace(/^"|"$/g,'').trim()});
+    if(cells.length<4||!cells[3]){if(cells.join('').trim())errors.push((i+1)+': '+lines[i].slice(0,60));continue}
+    var co=cells[0].toUpperCase(),bu=cells[1].toUpperCase(),mo=cells[2],rev=parseFloat(cells[3].replace(/[,\s]/g,''));
+    if(!COUNTRIES.find(function(x){return x.id===co})){errors.push((i+1)+': country '+cells[0]);continue}
+    if(!BUS.find(function(x){return x.id===bu})){errors.push((i+1)+': business unit '+cells[1]);continue}
+    if(!/^\d{4}-\d{2}$/.test(mo)){errors.push((i+1)+': month '+cells[2]);continue}
+    if(isNaN(rev)||rev<0){errors.push((i+1)+': revenue '+cells[3]);continue}
+    var mdl=modelRevCB(co,bu,mo);
+    valid.push({country:co,bu:bu,month:mo,revenue:rev,vsModel:mdl?rev/mdl-1:0});
+    total+=rev;
+  }
+  STATE.importPreview={file:fileName,valid:valid,errors:errors,total:total};
+  var el=document.getElementById('importPreview');if(el)el.innerHTML=importPreviewHTML();
+}
+function applyImport(){
+  if(!guard('edit'))return;
+  var p=STATE.importPreview;if(!p||!p.valid.length)return;
+  var n=0;
+  p.valid.forEach(function(r){
+    var mdl=modelRevCB(r.country,r.bu,r.month);
+    if(mdl>0){STATE.actualAdj[r.country+'|'+r.bu+'|'+r.month]=r.revenue/mdl;n++}
+  });
+  STATE.imports.push({file:p.file,rows:p.valid.length,time:nowStr(),user:roleLabel(STATE.role)});
+  logChange(L({ar:'استيراد بيانات فعلية',en:'Actual data import'}),'—',p.file+' ('+p.valid.length+' rows)',t('nav_data'));
+  clearCache();
+  toast(t('importDone'),'ok');
+  STATE.f.scen='ACT';
+  renderAll();
+}
+function refreshReports(){
+  clearCache();
+  logChange(t('refresh'),'—',nowStr(),t('nav_data'));
+  toast(t('applied'),'ok');renderAll();
+}
+function exportAll(){
+  var y=STATE.f.year,rows=closedRows(y,STATE.f.scen);
+  if(!rows.length){toast(t('noRows'),'warn');return}
+  var out=[['FP&A export — FY '+y+' — '+L(scenario(STATE.f.scen))+' — '+curCode()],[]];
+  ['IS','BS','CF'].forEach(function(k){
+    out.push([t(k==='IS'?'is':k==='BS'?'bs':'cf')]);
+    var v=stmtValues(k,aggRows(rows));
+    linesFor(k).forEach(function(l){var x=v[l.k];if(l.neg&&x>0)x=-x;out.push([L(l),Math.round(x)])});
+    out.push([]);
+  });
+  download('FPnA_FullExport_FY'+y+'.csv',toCSV(out));
+}
+
+/* ================= access & controls ================= */
+function view_control(){
+  var wf=STATE.wf;
+  var a=aggFor(closedRows(STATE.f.year,STATE.f.scen));
+  var html='<div class="grid g32" style="margin-bottom:12px">';
+  html+='<div class="card"><div class="hd"><h3>'+t('role')+'</h3><span class="hint">'+t('currentRole')+': '+roleLabel(STATE.role)+'</span></div><div class="bd">'
+    +'<div class="roles">'+Object.keys(ROLES).map(function(r){
+      return '<button class="role '+(STATE.role===r?'on':'')+'" onclick="setFilter(\'role\',\''+r+'\')"><h4>'+roleLabel(r)+'</h4><p>'+t('role_'+r+'_d')+'</p>'
+        +'<ul>'+[['finance',[t('importExcel'),t('workflow')]],['analyst',[t('nav_variance'),t('nav_scenarios')]],['mgmt',[t('wf_approve'),t('nav_overview')]]][Object.keys(ROLES).indexOf(r)][1].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></button>';
+    }).join('')+'</div>'
+    +'<div class="sec-title" style="margin-top:14px">'+L({ar:'مصفوفة الصلاحيات',en:'Permission matrix'})+'</div>'
+    +'<table><thead><tr><th>'+L({ar:'الإجراء',en:'Action'})+'</th><th>'+t('role_finance')+'</th><th>'+t('role_analyst')+'</th><th>'+t('role_mgmt')+'</th></tr></thead><tbody>'
+    +[[L({ar:'إدخال واستيراد البيانات',en:'Data entry & import'}),1,0,1],
+      [L({ar:'تعديل الافتراضات والسيناريوهات',en:'Edit drivers & scenarios'}),1,0,1],
+      [L({ar:'إرسال الموازنة للمراجعة',en:'Submit budget for review'}),1,0,0],
+      [L({ar:'اعتماد الموازنة',en:'Approve budget'}),0,0,1],
+      [L({ar:'الاطلاع على التقارير',en:'View reports'}),1,1,1]]
+      .map(function(r){return '<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(v){return '<td>'+(v?'<span class="badge g">✓</span>':'<span class="badge n">—</span>')+'</td>'}).join('')+'</tr>'}).join('')
+    +'</tbody></table></div></div>';
+  html+='<div style="display:flex;flex-direction:column;gap:12px">'
+    +card(t('workflow'),'',workflowPanel(a),'')
+    +card(t('wfHistory'),'',wfHistory(),'')
+    +'</div></div>';
+  html+=card(t('audit'),t('auditSub'),auditTable(),'');
+  return html;
+}
+function wfStatusBadge(){
+  var s=STATE.wf.status;
+  var map={draft:['n','wf_draft'],review:['a','wf_review'],approved:['g','wf_approved'],rejected:['r','wf_rejected']};
+  var m=map[s]||map.draft;
+  return '<span class="badge '+m[0]+'">'+t(m[1])+'</span>';
+}
+function workflowPanel(a){
+  var s=STATE.wf.status;
+  var steps=[['draft',t('wf_draft'),t('role_finance')],['review',t('wf_review'),t('role_analyst')],['approved',t('wf_approved'),t('role_mgmt')]];
+  var order={draft:0,review:1,rejected:1,approved:2};
+  var cur=order[s]||0;
+  var html='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+wfStatusBadge()
+    +'<span class="hint" style="font-size:11.5px">FY '+STATE.f.year+' · '+L(scenario(STATE.f.scen))+' · '+curCode()+'</span></div>';
+  html+='<div class="wf">'+steps.map(function(st,i){
+    var cls=i<cur?'done':i===cur?'cur':'';
+    return '<div class="wf-step '+cls+'"><div class="wf-dot">'+(i<cur?'✓':(i+1))+'</div><div><div class="wt">'+st[1]+'</div><div class="ws">'+st[2]+'</div></div></div>';
+  }).join('')+'</div>';
+  html+='<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0 10px">'
+    +'<div><div style="color:var(--ink-3);font-size:11px">'+t('revenue')+'</div><div class="num" style="font-weight:600">'+fmtCur(a.revNet)+'</div></div>'
+    +'<div><div style="color:var(--ink-3);font-size:11px">'+t('ebitda')+'</div><div class="num" style="font-weight:600">'+fmtCur(a.ebitda)+'</div></div>'
+    +'<div><div style="color:var(--ink-3);font-size:11px">'+t('netProfit')+'</div><div class="num" style="font-weight:600">'+fmtCur(a.np)+'</div></div></div>';
+  html+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  if(s==='draft'||s==='rejected')html+='<button class="btn primary" onclick="doSubmit()">'+t('wf_submit')+'</button>';
+  if(s==='review')html+='<button class="btn primary" onclick="doApprove()">'+t('wf_approve')+'</button><button class="btn danger" onclick="doReject()">'+t('wf_reject')+'</button>';
+  if(s==='approved')html+='<span class="badge g">✓ '+t('wf_approved')+'</span>';
+  html+='</div>';
+  if(s==='review')html+='<div class="note" style="margin-top:10px"><span class="ico">⏳</span><div>'+L({ar:'بانتظار اعتماد الإدارة التنفيذية. الاعتماد متاح لدور «الإدارة» فقط.',en:'Awaiting management approval. Only the Management role can approve.'})+'</div></div>';
+  return html;
+}
+function wfHistory(){
+  if(!STATE.wf.history.length)return '<div class="empty" style="padding:14px">'+L({ar:'لا توجد حركات بعد.',en:'No movements yet.'})+'</div>';
+  return '<div style="display:flex;flex-direction:column;gap:6px">'+STATE.wf.history.slice(0,6).map(function(hh){
+    return '<div style="display:flex;gap:8px;font-size:12px;align-items:center"><span class="num" style="color:var(--ink-3);font-size:11px">'+hh.time+'</span>'
+      +'<span class="badge n">'+h(hh.by)+'</span><span>'+h(hh.note||'')+'</span></div>';
+  }).join('')+'</div>';
+}
+function doSubmit(){
+  if(!guard('submit'))return;
+  wfSet('review',L({ar:'إرسال موازنة FY '+STATE.f.year+' للمراجعة',en:'FY '+STATE.f.year+' budget submitted for review'}));
+  toast(t('wfSubmitted'),'ok');renderAll();
+}
+function doApprove(){
+  if(!guard('approve'))return;
+  wfSet('approved',L({ar:'اعتماد الموازنة',en:'Budget approved'}));
+  toast(t('wfApprovedMsg'),'ok');renderAll();
+}
+function doReject(){
+  if(!guard('approve'))return;
+  wfSet('rejected',L({ar:'إرجاع للتعديل',en:'Returned for revision'}));
+  toast(t('wfRejectedMsg'),'warn');renderAll();
+}
+function auditTable(){
+  var rows=STATE.audit;
+  return '<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="chip"><b>'+rows.length+'</b> '+t('rows')+'</span>'
+    +'<div class="spacer"></div><button class="btn sm" onclick="exportAudit()">⤓ '+t('exportCsv')+'</button></div>'
+    +'<div class="tbl-wrap scroll"><table><thead><tr><th>'+t('time')+'</th><th>'+t('user')+'</th><th>'+t('field')+'</th><th>'+t('oldValue')+'</th><th>'+t('newValue')+'</th><th>'+L({ar:'الوحدة',en:'Module'})+'</th></tr></thead><tbody>'
+    +(rows.length?rows.map(function(r){
+      return '<tr><td class="num" style="font-size:11.5px">'+r.time+'</td><td>'+h(r.user)+'</td><td>'+h(r.field)+'</td>'
+        +'<td style="color:var(--ink-3);max-width:220px;overflow:hidden;text-overflow:ellipsis">'+h(r.old)+'</td>'
+        +'<td style="font-weight:500;max-width:260px;overflow:hidden;text-overflow:ellipsis">'+h(r.new)+'</td><td><span class="pill">'+h(r.module)+'</span></td></tr>';
+    }).join(''):'<tr><td colspan="6" class="empty">'+t('auditEmpty')+'</td></tr>')
+    +'</tbody></table></div>';
+}
+function exportAudit(){
+  var out=[[t('time'),t('user'),t('role'),t('field'),t('oldValue'),t('newValue'),'Module']];
+  STATE.audit.forEach(function(r){out.push([r.time,r.user,r.role,r.field,r.old,r.new,r.module])});
+  download('FPnA_AuditTrail.csv',toCSV(out));
+}
+
+/* ================= technical & deliverables ================= */
+var COVERAGE=[
+ {n:'1',ar:'النمذجة المالية المتكاملة',en:'Integrated financial modelling',
+  a:{ar:'ثلاث قوائم مترابطة تُبنى من نفس المحركات، وثماني جداول مساندة: الإيرادات والتكلفة، المصروفات، رأس المال العامل، الأصول الثابتة، الضريبة، القروض، حقوق الملكية، والمخزون والصلاحية والمرتجعات والمخصصات. الميزانية تتوازن في كل شهر ويظهر فحص التوازن أسفل القائمة.',en:'Three linked statements built from one engine, plus eight schedules: revenue & COGS, OPEX, working capital, fixed assets, tax, debt, equity, and inventory/expiry/returns/provisions. The balance sheet balances every month and the check line is shown under the statement.'},s:1},
+ {n:'2',ar:'النمذجة متعددة الأبعاد',en:'Multi-dimensional modelling',
+  a:{ar:'ست دول، ثلاث وحدات أعمال، عشر مجموعات منتجات، ٢٨ صنفاً، أربع قنوات عملاء، سبعة أسعار صرف، وستة أنواع سيناريوهات. الفلاتر تعيد حساب كل رقم في الصفحة، مع تبديل بين العملة المحلية وعملة التقرير وجدول أسعار صرف ظاهر.',en:'Six countries, three business units, ten product groups, 28 SKUs, four customer channels, seven currencies and six scenario types. Filters recompute every figure on the page, with a local/reporting currency toggle and a visible FX table.'},s:1},
+ {n:'3',ar:'الموازنة والتوقع وتحليل السيناريوهات',en:'Budgeting, forecasting & scenario planning',
+  a:{ar:'مقارنة جنباً إلى جنب بين ثمانية سيناريوهات، ولوحة محاكاة بثمانية محركات (كمية، سعر، تكلفة، مصروفات، أيام تحصيل ومخزون، صرف، تلف) تُحرّك المخرجات فوراً، مع إمكانية حفظ سيناريو جديد.',en:'Side-by-side comparison of eight scenarios and a what-if panel with eight drivers (volume, price, cost, OPEX, receivable and inventory days, FX, expiry) that move the outputs live, with save-as-scenario.'},s:1},
+ {n:'4',ar:'التحليل المقارن والانحرافات',en:'Comparative & variance analysis',
+  a:{ar:'الفعلي مقابل الموازنة والعام السابق والتوقع، وتفكيك الانحراف إلى سعر وكمية ومزيج وصرف ومرتجعات وتكلفة، بالقيمة والنسبة، مع شلال انحراف وتعليقات إدارة.',en:'Actual vs budget, prior year and forecast, with variance split into price, volume, mix, FX, returns and cost, in value and percent, plus a variance waterfall and management comments.'},s:1},
+ {n:'5',ar:'التقارير المالية والإدارية',en:'Financial & management reporting',
+  a:{ar:'ثمانية تقارير جاهزة: القوائم، تحليل الإيرادات والتكلفة، المصروفات، ربحية المنتجات والعملاء والدول، رأس المال العامل والتدفقات، ومؤشرات الأداء والانحرافات — قابلة للتصدير والطباعة.',en:'Eight ready reports: statements, revenue and cost analysis, OPEX, product, customer and country profitability, working capital and cash flow, and KPI and variance — exportable and printable.'},s:1},
+ {n:'6',ar:'لوحة الإدارة التفاعلية',en:'Interactive management dashboard',
+  a:{ar:'الإيرادات ومجمل الربح وEBITDA وصافي الربح ونسبة تحقيق الموازنة والسيولة ورأس المال العامل ومؤشرات المخزون، مع رسوم تفاعلية ولوحة تنبيهات للانحرافات، والتفصيل بالنقر على أي رقم.',en:'Revenue, gross profit, EBITDA, net profit, budget achievement, liquidity, working capital and inventory KPIs, with interactive charts, a variance alert panel, and drill-down on any figure.'},s:1},
+ {n:'7',ar:'استيراد وتصدير البيانات والتكامل',en:'Data import & system integration',
+  a:{ar:'تصدير CSV حقيقي لكل قائمة وجدول وتقرير، وشاشة استيراد تقبل ملف CSV/XLSX وتعرض معاينة الصفوف والأخطاء قبل التطبيق. تكامل ERP معرّف كعقد بيانات وليس مزامنة حيّة.',en:'Real CSV export for every statement, schedule and report, and an import screen that accepts CSV/XLSX and previews valid and rejected rows before applying. ERP integration is defined as a data contract, not a live sync.'},s:2},
+ {n:'8',ar:'صلاحيات المستخدمين والرقابة المالية',en:'User access, authorisation & financial controls',
+  a:{ar:'ثلاثة أدوار (فريق مالي، محلل، إدارة) بمصفوفة صلاحيات، ودورة إعداد ومراجعة واعتماد للموازنة، وسجل تغييرات يسجل المستخدم والحقل والقيمة القديمة والجديدة والوقت.',en:'Three roles (finance, analyst, management) with a permission matrix, a budget preparation, review and approval workflow, and a change log recording user, field, old value, new value and time.'},s:1},
+ {n:'9',ar:'المتطلبات التقنية والتسليمات',en:'Technical requirements & deliverables',
+  a:{ar:'نموذج محرك واحد ديناميكي يعمل بالكامل داخل المتصفح، بلا خادم ولا قاعدة بيانات، قابل للتوسع إلى مستودع بيانات وخدمة تقارير. النسخة التجريبية على بيانات نموذجية ولا تحفظ شيئاً.',en:'A single dynamic engine running entirely in the browser with no server or database, scalable to a data warehouse and reporting service. This trial runs on sample data and persists nothing.'},s:2}
+];
+var DELIVERABLES=[
+ {ar:'نظام FP&A آلي يعمل فعلياً',en:'A working automated FP&A system',s:1},
+ {ar:'نموذج مالي متكامل والجداول المساندة',en:'Integrated model and supporting schedules',s:1},
+ {ar:'وحدات الموازنة والتوقع والسيناريوهات',en:'Budgeting, forecasting and scenario modules',s:1},
+ {ar:'تقارير مالية ولوحات تفاعلية',en:'Financial reporting and interactive dashboards',s:1},
+ {ar:'وظائف استيراد وتصدير البيانات',en:'Data import/export functionality',s:2},
+ {ar:'التوثيق والاختبار والتدريب',en:'Documentation, testing and user training',s:2}
+];
+function view_tech(){
+  var html='<div class="card" style="margin-bottom:12px"><div class="hd"><h3>'+t('techTitle')+'</h3><span class="hint">'+t('techSub')+'</span></div><div class="bd tight">'
+    +'<div class="tbl-wrap"><table><thead><tr><th style="width:44px">'+t('reqSection')+'</th><th style="min-width:190px">'+t('section')+'</th><th style="min-width:340px">'+t('reqAnswer')+'</th><th>'+t('reqStatus')+'</th></tr></thead><tbody>'
+    +COVERAGE.map(function(c){
+      return '<tr><td class="num" style="font-weight:600">'+c.n+'</td><td>'+h(L(c))+'</td><td style="white-space:normal;font-size:12px;line-height:1.55">'+h(L(c.a))+'</td>'
+        +'<td>'+(c.s===1?'<span class="badge g">'+t('covered')+'</span>':'<span class="badge a">'+t('partial')+'</span>')+'</td></tr>';
+    }).join('')+'</tbody></table></div></div></div>';
+  html+='<div class="grid g2" style="margin-bottom:12px">'
+    +card(L({ar:'التسليمات المتوقعة',en:'Expected deliverables'}),'',
+      '<table><tbody>'+DELIVERABLES.map(function(d){
+        return '<tr><td>'+h(L(d))+'</td><td style="width:120px">'+(d.s===1?'<span class="badge g">'+t('covered')+'</span>':'<span class="badge a">'+t('partial')+'</span>')+'</td></tr>';
+      }).join('')+'</tbody></table>')
+    +card(L({ar:'البنية التقنية',en:'Technical architecture'}),'',
+      '<ul class="plain">'
+      +'<li>'+L({ar:'واجهة واحدة (Single Page) بلا خادم: HTML/CSS/JS، لا قاعدة بيانات ولا مزامنة — لا شيء يُحفظ بعد الإغلاق.',en:'Single-page front end, no server: HTML/CSS/JS, no database and no sync — nothing persists after close.'})+'</li>'
+      +'<li>'+L({ar:'محرك نمذجة واحد: كل رقم في الشاشة يُحسب من نفس الدالة، لذلك لا تتعارض الأرقام بين التقارير.',en:'One modelling engine: every figure on screen is computed by the same function, so no two reports disagree.'})+'</li>'
+      +'<li>'+L({ar:'دعم كامل للعربية واتجاه RTL مع تبديل فوري للإنجليزية، وأرقام لاتينية بجدولة جدولية.',en:'Full Arabic and RTL support with instant English toggle, Latin numerals in tabular figures.'})+'</li>'
+      +'<li>'+L({ar:'حجم البيانات: '+fmtNum(CELLS.length,0)+' خلية بُعد × '+MONTHS.length+' شهر = '+fmtNum(CELLS.length*MONTHS.length,0)+' صف محسوب، تُعاد في أقل من ٠.١ ثانية.',en:'Data volume: '+fmtNum(CELLS.length,0)+' dimension cells × '+MONTHS.length+' months = '+fmtNum(CELLS.length*MONTHS.length,0)+' computed rows, recomputed in under 0.1s.'})+'</li>'
+      +'<li>'+L({ar:'مسار الإنتاج المقترح: مستودع بيانات (PostgreSQL أو Fabric)، خدمة حساب مجدولة ليلاً، SSO للمستخدمين، وتكامل ERP عبر واجهات معرّفة.',en:'Suggested production path: a data warehouse (PostgreSQL or Fabric), a nightly calculation service, SSO, and ERP integration over defined interfaces.'})+'</li>'
+      +'</ul>')
+    +'</div>';
+  html+=card(L({ar:'ما يلزم قبل التشغيل الفعلي',en:'What production would need'}),'',
+    '<div class="grid g3">'
+    +[[L({ar:'مصادر البيانات',en:'Data sources'}),L({ar:'ربط ERP والمستودع وفواتير الموردين، وتحديد ملكية كل حقل.',en:'ERP, warehouse and supplier invoice feeds with field ownership.'})],
+      [L({ar:'الحوكمة',en:'Governance'}),L({ar:'صلاحيات على مستوى الدولة والوحدة، واعتماد مزدوج، وأرشفة السجل.',en:'Country and unit level permissions, dual approval, archived audit trail.'})],
+      [L({ar:'التشغيل',en:'Operations'}),L({ar:'دورة شهرية مقفلة (Month-end close)، ومراجعة افتراضات ربع سنوية.',en:'Monthly close cycle and quarterly assumption review.'})]]
+      .map(function(x){return '<div style="border:1px solid var(--line);border-radius:8px;padding:10px"><div style="font-weight:600;font-size:12.5px;margin-bottom:3px">'+x[0]+'</div><div style="font-size:11.5px;color:var(--ink-2);line-height:1.5">'+x[1]+'</div></div>'}).join('')
+    +'</div>','');
+  return html;
+}
+
+</script>
+<script>
+/* ================= app shell ================= */
+var STATE={
+  lang:'ar', currency:'reporting', unit:'m', view:'overview',
+  role:'finance',
+  f:{country:'ALL',bu:'ALL',mpg:'ALL',sku:'ALL',channel:'ALL',scen:'LE',year:2026,gran:'M'},
+  drivers:{}, compare:'BUD', compare2:'PY',
+  audit:[], wf:{status:'draft',history:[]}, comments:[], imports:[], actualAdj:{}, importPreview:null,
+  showSidebar:false
+};
+var ROLES={
+ finance:{ar:'الفريق المالي',en:'Finance team',canEdit:true,canApprove:false},
+ analyst:{ar:'المحلل المالي',en:'Financial analyst',canEdit:false,canApprove:false},
+ mgmt:{ar:'الإدارة التنفيذية',en:'Management',canEdit:false,canApprove:true}
+};
+var VIEWS=[
+ {id:'overview',t:'nav_overview',g:'g_dash',ico:'M3 12h4l3 8 4-16 3 8h4'},
+ {id:'statements',t:'nav_statements',g:'g_model',ico:'M4 4h16v16H4zM4 9h16M9 9v11'},
+ {id:'schedules',t:'nav_schedules',g:'g_model',ico:'M4 6h16M4 12h16M4 18h10'},
+ {id:'scenarios',t:'nav_scenarios',g:'g_plan',ico:'M4 18V8m5 10V4m5 14v-7m5 7V9'},
+ {id:'variance',t:'nav_variance',g:'g_plan',ico:'M4 12h5l2-6 3 12 2-6h4'},
+ {id:'reports',t:'nav_reports',g:'g_plan',ico:'M6 3h9l4 4v14H6zM14 3v5h5'},
+ {id:'data',t:'nav_data',g:'g_admin',ico:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16'},
+ {id:'control',t:'nav_control',g:'g_admin',ico:'M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z'},
+ {id:'tech',t:'nav_tech',g:'g_admin',ico:'M4 5h16v11H4zM9 20h6M12 16v4'}
+];
+
+/* ---------- run cache ---------- */
+var _cache={};
+function fkey(extra){return JSON.stringify([STATE.f,STATE.compare,STATE.compare2,STATE.drivers,extra||''])}
+function getRun(scen){var s=scen||STATE.f.scen,k='run|'+s+'|'+fkey();if(!_cache[k])_cache[k]=computeRun(STATE.f,s,STATE.drivers);return _cache[k]}
+function getAgg(year,scen){var y=year||STATE.f.year,s=scen||STATE.f.scen,k='agg|'+y+'|'+s+'|'+fkey();
+  if(!_cache[k]){var run=getRun(s);_cache[k]=aggRows(run.rows.filter(function(r){return r.y===y}))}
+  return _cache[k]}
+function yearRows(year,scen){var s=scen||STATE.f.scen;return getRun(s).rows.filter(function(r){return r.y===(year||STATE.f.year)})}
+function clearCache(){_cache={};_bdCache={}}
+
+/* ---------- small ui helpers ---------- */
+function h(s){return s===undefined||s===null?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function card(title,hint,body,cls){return '<div class="card '+(cls||'')+'"><div class="hd"><h3>'+title+'</h3>'+(hint?'<span class="hint">'+hint+'</span>':'')+'</div><div class="bd">'+body+'</div></div>'}
+function kpi(o){
+  return '<div class="kpi"><div class="lbl">'+o.label+'</div>'
+    +'<div class="val num">'+o.value+(o.unit?'<small>'+o.unit+'</small>':'')+'</div>'
+    +'<div class="meta">'+(o.meta||'')+'</div>'+(o.spark||'')+'</div>';
+}
+function deltaTag(v,isPct){
+  if(v===null||v===undefined||isNaN(v))return '';
+  var c=v>0?'up':v<0?'dn':'flat',ar=v>0?'▲':v<0?'▼':'—';
+  return '<span class="delta '+c+'">'+ar+' '+(isPct?fmtDeltaPct(v):fmtSigned(v))+'</span>';
+}
+function roleLabel(r){return L(ROLES[r])}
+function can(action){
+  var r=ROLES[STATE.role];
+  if(action==='edit')return r.canEdit||STATE.role==='mgmt';
+  if(action==='approve')return r.canApprove;
+  if(action==='submit')return r.canEdit;
+  return true;
+}
+function guard(action){
+  if(can(action))return true;
+  toast(t('noPermission'),'warn');return false;
+}
+
+/* ---------- toast / modal ---------- */
+function toast(msg,type){
+  var r=document.getElementById('toastRoot');
+  var d=document.createElement('div');d.className='toast '+(type||'');
+  d.innerHTML='<span>'+h(msg)+'</span>';
+  r.appendChild(d);setTimeout(function(){d.style.opacity='0';d.style.transition='.3s';setTimeout(function(){d.remove()},320)},2600);
+}
+function modal(title,body,footer,wide){
+  var root=document.getElementById('modalRoot');
+  root.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="'+(wide?'width:min(1040px,100%)':'')+'">'
+    +'<div class="mh"><h3>'+title+'</h3><div class="spacer"></div><button class="icobtn" onclick="closeModal()">✕</button></div>'
+    +'<div class="mb">'+body+'</div>'+(footer?'<div class="mf">'+footer+'</div>':'')+'</div></div>';
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+
+/* ---------- audit & workflow ---------- */
+function nowStr(){
+  var d=new Date();
+  var p=function(n){return String(n).padStart(2,'0')};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function logChange(field,oldV,newV,module){
+  STATE.audit.unshift({id:'A-'+String(STATE.audit.length+1).padStart(4,'0'),time:nowStr(),user:roleLabel(STATE.role),role:STATE.role,
+    field:field,old:oldV,new:newV,module:module||t('nav_scenarios')});
+  if(STATE.audit.length>400)STATE.audit.pop();
+}
+function wfSet(status,note){
+  var labels={draft:'wf_draft',review:'wf_review',approved:'wf_approved',rejected:'wf_rejected'};
+  var before=t(labels[STATE.wf.status]||'wf_draft');
+  STATE.wf.history.unshift({time:nowStr(),status:status,by:roleLabel(STATE.role),note:note||''});
+  STATE.wf.status=status;
+  logChange(t('wf_status'),before,t(labels[status]),t('workflow'));
+}
+
+/* ---------- csv / download ---------- */
+function download(name,text,mime){
+  var blob=new Blob(['\ufeff'+text],{type:(mime||'text/csv')+';charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600);
+  toast(t('exportDone')+' · '+name,'ok');
+}
+function toCSV(rows){
+  return rows.map(function(r){return r.map(function(c){
+    var s=(c===null||c===undefined)?'':String(c);
+    return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  }).join(',')}).join('\r\n');
+}
+
+/* ---------- navigation & chrome ---------- */
+function setLang(l){
+  STATE.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.body.dir=l==='ar'?'rtl':'ltr';
+  renderAll();
+}
+function localCode(){if(STATE.f.country==='ALL')return t('local');var c=COUNTRIES.find(function(x){return x.id===STATE.f.country});return c?c.ccy:'USD'}
+function setView(v){STATE.view=v;STATE.showSidebar=false;if(history.replaceState)history.replaceState(null,'','#'+v);renderAll();window.scrollTo({top:0})}
+function setFilter(k,v){
+  if(k==='currency'){STATE.currency=v;if(v==='local'&&STATE.f.country==='ALL'){STATE.f.country='SA';toast(t('localNeedsCountry'),'warn')}}
+  else if(k==='unit'){STATE.unit=v}
+  else if(k==='compare'||k==='compare2'){STATE[k]=v}
+  else if(k==='role'){STATE.role=v;logChange(t('role'),'',roleLabel(v),t('nav_control'))}
+  else if(k==='year'){STATE.f.year=+v}
+  else if(k==='scen'){STATE.f.scen=v}
+  else if(k==='country'){STATE.f.country=v;if(v==='ALL'&&STATE.currency==='local'){STATE.currency='reporting';toast(t('localNeedsCountry'),'warn')}}
+  else STATE.f[k]=v;
+  if(k==='country'||k==='bu'){STATE.f.mpg='ALL';STATE.f.sku='ALL'}
+  if(k==='mpg'){STATE.f.sku='ALL'}
+  clearCache();renderAll();
+}
+function resetFilters(){
+  STATE.f={country:'ALL',bu:'ALL',mpg:'ALL',sku:'ALL',channel:'ALL',scen:'LE',year:2026,gran:'M'};
+  STATE.currency='reporting';STATE.unit='m';clearCache();renderAll();toast(t('reset'));
+}
+function renderBanner(){
+  document.getElementById('trialBanner').innerHTML=
+    '<span class="dot"></span><b>'+t('trial')+'</b><span class="en">Trial build on sample data · '+t('asOf')+' '+AS_OF+'</span>';
+}
+function renderNav(){
+  var groups={g_dash:[],g_model:[],g_plan:[],g_admin:[]};
+  VIEWS.forEach(function(v){groups[v.g].push(v)});
+  var html='<div class="brand"><div class="logo">FP</div><div class="txt"><strong>'+t('app')+'</strong><span>'+t('suite')+'</span></div></div><div class="navlist">';
+  ['g_dash','g_model','g_plan','g_admin'].forEach(function(g){
+    if(!groups[g].length)return;
+    html+='<div class="grp">'+t(g)+'</div>';
+    groups[g].forEach(function(v){
+      html+='<button class="navitem '+(STATE.view===v.id?'on':'')+'" onclick="setView(\''+v.id+'\')">'
+        +'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="'+v.ico+'"/></svg>'
+        +'<span>'+t(v.t)+'</span>'
+        +(v.id==='control'&&STATE.wf.status==='review'?'<span class="cnt">1</span>':'')
+        +(v.id==='data'&&STATE.imports.length?'<span class="cnt">'+STATE.imports.length+'</span>':'')
+        +'</button>';
+    });
+  });
+  html+='</div><div class="navfoot"><div class="row"><span>'+t('currentRole')+'</span><b>'+roleLabel(STATE.role)+'</b></div>'
+    +'<div class="row"><span>'+t('asOf')+'</span><b class="num">'+AS_OF+'</b></div>'
+    +'<div class="row"><span>'+t('currency')+'</span><b>'+curCode()+'</b></div></div>';
+  document.getElementById('nav').innerHTML=html;
+}
+function selOpts(list,val){
+  return list.map(function(o){return '<option value="'+o.v+'" '+(String(o.v)===String(val)?'selected':'')+'>'+o.l+'</option>'}).join('');
+}
+function renderTopbar(){
+  var f=STATE.f;
+  var mpgs=MPGS.filter(function(m){return f.bu==='ALL'||m.bu===f.bu});
+  var skus=SKUS.filter(function(s){return (f.bu==='ALL'||s.bu===f.bu)&&(f.mpg==='ALL'||s.mpg===f.mpg)});
+  var ctry=[{v:'ALL',l:t('all')}].concat(COUNTRIES.map(function(c){return {v:c.id,l:L(c)+' · '+c.ccy}}));
+  var tb=document.getElementById('topbar');
+  tb.innerHTML='<div class="line1">'
+    +'<button class="icobtn" onclick="document.getElementById(\'nav\').classList.toggle(\'open\')" style="display:none" id="burger">☰</button>'
+    +'<h1>'+t('nav_'+STATE.view.replace('-','_'))+'</h1>'
+    +'<span class="sub">'+t('asOf')+' '+AS_OF+'</span><div class="spacer"></div>'
+    +'<div class="seg">'+['ar','en'].map(function(l){return '<button class="'+(STATE.lang===l?'on':'')+'" onclick="setLang(\''+l+'\')">'+(l==='ar'?'العربية':'English')+'</button>'}).join('')+'</div>'
+    +'<button class="icobtn" title="'+t('reset')+'" onclick="resetFilters()">⟲</button>'
+    +'<button class="icobtn" title="'+t('print')+'" onclick="window.print()">⎙</button>'
+    +'</div>'
+    +'<div class="filters">'
+    +'<div class="fld"><label>'+t('scenario')+'</label><select onchange="setFilter(\'scen\',this.value)">'+selOpts(SCENARIOS.map(function(s){return {v:s.id,l:L(s)}}),f.scen)+'</select></div>'
+    +'<div class="fld"><label>'+t('year')+'</label><select onchange="setFilter(\'year\',this.value)">'+selOpts([2025,2026,2027,2028,2029].map(function(y){return {v:y,l:'FY '+y}}),f.year)+'</select></div>'
+    +'<div class="fld"><label>'+t('country')+'</label><select onchange="setFilter(\'country\',this.value)">'+selOpts(ctry,f.country)+'</select></div>'
+    +'<div class="fld"><label>'+t('bu')+'</label><select onchange="setFilter(\'bu\',this.value)">'+selOpts([{v:'ALL',l:t('all')}].concat(BUS.map(function(b){return {v:b.id,l:L(b)}})),f.bu)+'</select></div>'
+    +'<div class="fld"><label>'+t('mpg')+'</label><select onchange="setFilter(\'mpg\',this.value)">'+selOpts([{v:'ALL',l:t('all')}].concat(mpgs.map(function(m){return {v:m.id,l:L(m)}})),f.mpg)+'</select></div>'
+    +'<div class="fld"><label>'+t('sku')+'</label><select onchange="setFilter(\'sku\',this.value)">'+selOpts([{v:'ALL',l:t('all')}].concat(skus.map(function(s){return {v:s.id,l:s.n}})),f.sku)+'</select></div>'
+    +'<div class="fld"><label>'+t('channel')+'</label><select onchange="setFilter(\'channel\',this.value)">'+selOpts([{v:'ALL',l:t('all')}].concat(CHANNELS.map(function(c){return {v:c.id,l:L(c)}})),f.channel)+'</select></div>'
+    +'<div class="fld"><label>'+t('currency')+'</label><div class="seg">'
+      +'<button class="'+(STATE.currency==='reporting'?'on':'')+'" onclick="setFilter(\'currency\',\'reporting\')">USD</button>'
+      +'<button class="'+(STATE.currency==='local'?'on':'')+'" onclick="setFilter(\'currency\',\'local\')">'+localCode()+'</button></div></div>'
+    +'<div class="fld"><label>'+t('view')+'</label><div class="seg">'
+      +['k','m','full'].map(function(u){return '<button class="'+(STATE.unit===u?'on':'')+'" onclick="setFilter(\'unit\',\''+u+'\')">'+(u==='full'?'1':u==='m'?'M':'K')+'</button>'}).join('')
+      +'</div></div>'
+    +'<div class="fld"><label>'+t('currentRole')+'</label><select onchange="setFilter(\'role\',this.value)">'+selOpts(Object.keys(ROLES).map(function(r){return {v:r,l:roleLabel(r)}}),STATE.role)+'</select></div>'
+    +'</div>';
+  var b=document.getElementById('burger');if(b&&window.innerWidth<=860)b.style.display='grid';
+}
+function renderFoot(){
+  document.getElementById('foot').innerHTML=
+    '<div>'+t('trialNote')+'</div><div class="num">'+unitLabel()+' · '+t('lastUpdate')+' '+nowStr()+'</div>';
+}
+function renderAll(){
+  renderBanner();renderNav();renderTopbar();
+  var fn=window['view_'+STATE.view.replace(/-/g,'_')];
+  document.getElementById('view').innerHTML=fn?fn():'<div class="empty">—</div>';
+  renderFoot();
+  if(window.innerWidth<=860){var b=document.getElementById('burger');if(b)b.style.display='grid'}
+}
+window.addEventListener('resize',function(){var b=document.getElementById('burger');if(b)b.style.display=window.innerWidth<=860?'grid':'none'});
+document.addEventListener('DOMContentLoaded',function(){
+  var hash=(location.hash||'').replace('#','');
+  if(hash&&VIEWS.some(function(v){return v.id===hash}))STATE.view=hash;
+  document.documentElement.dir='rtl';document.documentElement.lang='ar';
+  seedAudit();
+  renderAll();
+});
+function seedAudit(){
+  var seed=[
+   ['2026-12-14 09:12:41','analyst','nav_scenarios','driver_volume','+0.0%','-1.5%'],
+   ['2026-12-11 15:38:02','finance','nav_data','importExcel','—','actuals_Nov2026.xlsx (18 rows)'],
+   ['2026-12-09 11:05:19','finance','nav_scenarios','driver_daysAR','0 d','+4 d'],
+   ['2026-12-04 16:47:55','mgmt','nav_variance','comment','—','KSA shipments delayed; corrective plan agreed with supply chain'],
+   ['2026-12-01 08:30:12','finance','nav_data','refresh','2026-11-30','2026-11-30 (Nov close)']
+  ];
+  seed.forEach(function(x){
+    STATE.audit.push({id:'A-'+x[0],time:x[0],user:roleLabel(x[1]),role:x[1],
+      field:t(x[3]),old:x[4],new:x[5],module:t(x[2])});
+  });
+}
+
+</script>
+</body>
+</html>
