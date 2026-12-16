@@ -1163,7 +1163,7 @@ function view_statements(){
   });
   if(kind==='BS'){
     html+='<tr><td colspan="'+(cols.length+1)+'" style="background:#fafcfc;font-size:11.5px;color:var(--ink-3)">'+t('balanceCheck')+'</td></tr>';
-    html+='<tr class="tot"><td>'+t('balanceCheck')+'</td>'+vals.map(function(v){var d=v.assets-v.liabEq;
+    html+='<tr class="tot"><td>'+t('balanceCheck')+'</td>'+vals.map(function(v){var d=v.assets-v.liabEq;if(Math.abs(d)<0.5)d=0;
       return '<td class="n '+(Math.abs(d)<1?'pos':'neg')+'">'+fmtCur(d)+' <span class="badge '+(Math.abs(d)<1?'g':'r')+'">'+(Math.abs(d)<1?t('balanced'):t('notBalanced'))+'</span></td>'}).join('')+'</tr>';
   }
   if(kind==='CF'){
@@ -2174,7 +2174,7 @@ function setFilter(k,v){
   if(k==='currency'){STATE.currency=v;if(v==='local'&&STATE.f.country==='ALL'){STATE.f.country='SA';toast(t('localNeedsCountry'),'warn')}}
   else if(k==='unit'){STATE.unit=v}
   else if(k==='compare'||k==='compare2'){STATE[k]=v}
-  else if(k==='role'){STATE.role=v;logChange(t('role'),'',roleLabel(v),t('nav_control'))}
+  else if(k==='role'){var oldRole=roleLabel(STATE.role);STATE.role=v;logChange(t('role'),oldRole,roleLabel(v),t('nav_control'))}
   else if(k==='year'){STATE.f.year=+v}
   else if(k==='scen'){STATE.f.scen=v}
   else if(k==='country'){STATE.f.country=v;if(v==='ALL'&&STATE.currency==='local'){STATE.currency='reporting';toast(t('localNeedsCountry'),'warn')}}
